@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next Quest</title>
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/images/favicon.png}">
+    <link rel="icon" type="image/png" sizes="64x64" th:href="@{/images/favicon.png}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" content="X-CSRF-TOKEN">
+    <style>
+        .toast-wrong-provider { border-color: #e67e22; box-shadow: 0 4px 30px rgba(230,126,34,0.2); }
+        .toast-wrong-provider .achievement-title { color: #e67e22; }
+        .toast-system-error { border-color: #e74c3c; box-shadow: 0 4px 30px rgba(231,76,60,0.2); }
+        .toast-system-error .achievement-title { color: #e74c3c; }
+        .toast-logout { border-color: #3498db; box-shadow: 0 4px 30px rgba(52,152,219,0.2); }
+        .toast-logout .achievement-title { color: #3498db; }
+        .toast-auth-failed { border-color: #9b59b6; box-shadow: 0 4px 30px rgba(155,89,182,0.2); }
+        .toast-auth-failed .achievement-title { color: #9b59b6; }
+        .toast-empty-inventory { border-color: #e74c3c; box-shadow: 0 4px 30px rgba(231,76,60,0.2); }
+        .toast-empty-inventory .achievement-title { color: #e74c3c; }
+        .toast-rate-limited { border-color: #e74c3c; box-shadow: 0 4px 30px rgba(231,76,60,0.2); }
+        .toast-rate-limited .achievement-title { color: #e74c3c; }
+        #inlineError {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+            padding: 11px 14px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            background: #130808;
+            border: 1px solid #4a1515;
+            color: #e08080;
+            box-sizing: border-box;
+        }
+        #inlineError.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="auth-page">
+<script th:src="@{/js/theme.js}"></script>
+<script>(function(){var c=document.createElement('canvas');c.id='starfield-canvas';document.body.insertBefore(c,document.body.firstChild);var x=c.getContext('2d');var W,H,S=250,M=500;function r(){W=c.width=window.innerWidth;H=c.height=window.innerHeight}window.addEventListener('resize',r);r();var t=[];for(var i=0;i<S;i++){t.push({x:(Math.random()-0.5)*2,y:(Math.random()-0.5)*2,z:Math.random()*M,sp:0.5+Math.random()*1.2,sz:0.5+Math.random(),tp:Math.random()*6.3,ts:0.015+Math.random()*0.035})}var o=0;function a(){x.clearRect(0,0,W,H);o+=0.00015;for(var i=0;i<S;i++){var s=t[i];s.z-=s.sp;if(s.z<=0){s.x=(Math.random()-0.5)*2;s.y=(Math.random()-0.5)*2;s.z=M;s.sp=0.5+Math.random()*1.2;s.tp=Math.random()*6.3}s.tp+=s.ts;var k=M/s.z,px=W/2+Math.cos(o)*W*0.08+s.x*k*220,py=H/2+Math.sin(o*0.7)*H*0.05+s.y*k*220;if(px<0||px>W||py<0||py>H)continue;var rr=s.sz*(1-s.z/M)*4;if(rr<0.8)rr=0.8;var al=Math.max(0.4,1.2-s.z/M);al*=0.6+0.4*Math.sin(s.tp);x.fillStyle=(i%5===0?'rgba(175,169,236,':'rgba(238,237,254,')+al.toFixed(2)+')';x.beginPath();x.arc(px,py,rr,0,Math.PI*2);x.fill()}requestAnimationFrame(a)}a()})();</script>
+
+<div id="toastBadCredentials" class="achievement-toast">
+    <div class="achievement-inner">
+        <span class="achievement-icon">рџЏ†</span>
+        <div class="achievement-text">
+            <span class="achievement-title">Achievement Unlocked: Wrong username or password</span>
+            <span class="achievement-desc"></span>
+        </div>
+    </div>
+</div>
+
+
+<div id="toastWrongProvider" class="achievement-toast toast-wrong-provider">
+    <div class="achievement-inner">
+        <span class="achievement-icon">рџЏ†</span>
+        <div class="achievement-text">
+            <span class="achievement-title">Wrong Portal</span>
+            <span class="achievement-desc"></span>
+        </div>
+    </div>
+</div>
+
+
+<div id="toastSystemError" class="achievement-toast toast-system-error">
+    <div class="achievement-inner">
+        <span class="achievement-icon">рџЏ†</span>
+        <div class="achievement-text">
+            <span class="achievement-title">Server Overload</span>
+            <span class="achievement-desc"></span>
+        </div>
+    </div>
+</div>
+
+
+<div id="toastAuthFailed" class="achievement-toast toast-auth-failed">
+    <div class="achievement-inner">
+        <span class="achievement-icon">рџЏ†</span>
+        <div class="achievement-text">
+            <span class="achievement-title">Gatekeeper Denied</span>
+            <span class="achievement-desc"></span>
+        </div>
+    </div>
+</div>
+
+
+<div id="toastLogout" class="achievement-toast toast-logout">
+    <div class="achievement-inner">
+        <span class="achievement-icon">рџЏ†</span>
+        <div class="achievement-text">
+            <span class="achievement-title">Quest Ended</span>
+            <span class="achievement-desc">You have been logged out successfully.</span>
+        </div>
+    </div>
+</div>
+
+
+<div id="toastEmptyInventory" class="achievement-toast toast-empty-inventory">
+    <div class="achievement-inner">
+        <span class="achievement-icon">рџЏ†</span>
+        <div class="achievement-text">
+            <span class="achievement-title">Empty Inventory</span>
+            <span class="achievement-desc"></span>
+        </div>
+    </div>
+</div>
+
+
+<div id="toastRateLimited" class="achievement-toast toast-rate-limited">
+    <div class="achievement-inner">
+        <span class="achievement-icon">рџЏ†</span>
+        <div class="achievement-text">
+            <span class="achievement-title">Too Fast, Hero</span>
+            <span class="achievement-desc"></span>
+        </div>
+    </div>
+</div>
+
+
+<div id="toastRegistered" class="achievement-toast registered-toast">
+    <div class="achievement-inner">
+        <span class="achievement-icon">рџЏ†</span>
+        <div class="achievement-text">
+            <span class="achievement-title">Achievement Unlocked: Character Created!</span>
+            <span class="achievement-desc"></span>
+        </div>
+    </div>
+</div>
+
+
+<div id="toastNotConfigured" class="achievement-toast toast-system-error" style="display:none;">
+    <div class="achievement-inner">
+        <span class="achievement-icon">рџ”§</span>
+        <div class="achievement-text">
+            <span class="achievement-title" id="notConfiguredTitle">Service not configured</span>
+            <span class="achievement-desc" id="notConfiguredDesc"></span>
+        </div>
+    </div>
+</div>
+
+
+<div id="toastSteamAuthFailed" class="achievement-toast toast-system-error">
+    <div class="achievement-inner">
+        <span class="achievement-icon">рџЋ®</span>
+        <div class="achievement-text">
+            <span class="achievement-title">Steam Authentication Failed</span>
+            <span class="achievement-desc">Could not verify your Steam identity. Please try again.</span>
+        </div>
+    </div>
+</div>
+
+<div class="auth-split">
+
+    
+    <div class="auth-left">
+        <div class="auth-container">
+
+            <div class="auth-logo">
+                <a href="/">
+                    <img th:src="@{/images/logo.png}" alt="Next Quest" class="logo-img">
+                </a>
+            </div>
+
+            <h1 class="auth-heading">Welcome, Player One</h1>
+            <p class="auth-subtitle">Continue your quest</p>
+
+            <div id="inlineError" class="alert alert-error"></div>
+
+            
+            <a href="javascript:void(0)" onclick="socialLogin('steam')" class="social-btn steam-btn" id="steamBtn">
+                рџЋ® Sign in with Steam
+            </a>
+            <a href="javascript:void(0)" onclick="socialLogin('google')" class="social-btn google-btn" id="googleBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" style="flex-shrink:0">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Sign in with Google
+            </a>
+
+            <div class="divider"><span>or sign in with email</span></div>
+
+            <form id="loginForm" th:action="@{/login/process}" method="post" novalidate>
+
+                <div class="form-group">
+                    <label for="usernameInput">Email or Username</label>
+                    <input type="text"
+                           id="usernameInput"
+                           name="username"
+                           placeholder="hero@kingdom.com"
+                           autocomplete="username"
+                           class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label for="passwordInput">Password</label>
+                    <input type="password"
+                           id="passwordInput"
+                           name="password"
+                           placeholder="вЂўвЂўвЂўвЂўвЂўвЂўвЂўвЂў"
+                           autocomplete="current-password"
+                           class="form-input">
+                </div>
+
+                <div class="form-group remember-me-group">
+                    <label class="remember-me-label">
+                        <input type="checkbox" name="remember-me" class="remember-me-checkbox">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="javascript:void(0)" onclick="openForgotModal()" class="forgot-password-link">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="auth-btn">
+                    Start Quest
+                </button>
+            </form>
+
+            <p class="auth-link">
+                New to the realm? <a href="/register">Register here.</a>
+            </p>
+
+        </div>
+    </div>
+
+    
+    <div class="auth-right" id="tetrisPanel">
+        <div class="auth-right-content">
+            <div class="tetris-wrapper">
+                <canvas id="tetrisCanvas" tabindex="0"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script th:inline="none">
+    (function() {
+        const canvas = document.getElementById('tetrisCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const COLS = 10, ROWS = 20; let cellSize = 28;
+
+        const PIECES = [
+            { s: [[1,1,1,1]], c: '#7C5CF0' },
+            { s: [[1,1],[1,1]], c: '#F5C842' },
+            { s: [[0,1,0],[1,1,1]], c: '#9A8AEE' },
+            { s: [[1,0,0],[1,1,1]], c: '#E8556D' },
+            { s: [[0,0,1],[1,1,1]], c: '#3DB8A8' },
+            { s: [[0,1,1],[1,1,0]], c: '#C07AE8' },
+            { s: [[1,1,0],[0,1,1]], c: '#4A3A9A' },
+        ];
+        const CLR = { bg:'#0a0a12', grid:'rgba(83,74,183,0.08)', ghost:'rgba(83,74,183,0.2)', text:'#3C3489', score:'#7F77DD' };
+
+        let board, cur, next, score, lines, level, over, demo, dropInterval, anim;
+        function empty() { board = Array.from({length:ROWS}, () => Array(COLS).fill(null)); }
+
+        function rnd() {
+            const p = PIECES[Math.floor(Math.random() * PIECES.length)];
+            return { s: p.s.map(r=>[...r]), c: p.c, x: Math.floor((COLS-p.s[0].length)/2), y: 0 };
+        }
+
+        function rot(m) { return m[0].map((_,i)=>m.map(r=>r[i]).reverse()); }
+        function rotAll(m) { let r=[...m]; return [r,rot(r),rot(rot(r)),rot(rot(rot(r)))]; }
+
+        function ok(s, ox, oy) {
+            for (let r=0; r<s.length; r++)
+                for (let c=0; c<s[0].length; c++)
+                    if (s[r][c]) {
+                        const nx=ox+c, ny=oy+r;
+                        if (nx<0||nx>=COLS||ny>=ROWS) return false;
+                        if (ny>=0 && board[ny][nx]!==null) return false;
+                    }
+            return true;
+        }
+
+        function lock() {
+            for (let r=0; r<cur.s.length; r++)
+                for (let c=0; c<cur.s[0].length; c++)
+                    if (cur.s[r][c]) {
+                        const bx=cur.x+c, by=cur.y+r;
+                        if (by<0) { over=true; return; }
+                        board[by][bx]=cur.c;
+                    }
+            clearLines();
+            spawn();
+        }
+
+        function clearLines() {
+            let cleared=0;
+            for (let r=ROWS-1; r>=0; r--) {
+                if (board[r].every(c=>c!==null)) {
+                    board.splice(r,1); board.unshift(Array(COLS).fill(null));
+                    cleared++; r++;
+                }
+            }
+            if (cleared) {
+                score+=([0,100,300,500,800][cleared]||800)*level;
+                lines+=cleared; level=Math.floor(lines/10)+1;
+            }
+        }
+
+        function spawn() {
+            cur=next||rnd(); next=rnd();
+            if (!ok(cur.s,cur.x,cur.y)) over=true;
+        }
+
+        function ghostY() { let gy=cur.y; while(ok(cur.s,cur.x,gy+1)) gy++; return gy; }
+        function aiBest() {
+            const rotations = rotAll(cur.s);
+            let best = null, bestScore = -1e9;
+            for (const shape of rotations) {
+                for (let x = 0; x <= COLS - shape[0].length; x++) {
+                    let y = 0;
+                    while (ok(shape, x, y+1)) y++;
+                    if (!ok(shape, x, y)) continue;
+                    let h=0, holes=0, full=0;
+                    for (let r=ROWS-1; r>=0; r--) {
+                        const rowFilled = board[r] && board[r].every(c=>c!==null);
+                        if (rowFilled) full++;
+                    }
+                    let contact=0;
+                    for (let r=0; r<shape.length; r++)
+                        for (let c=0; c<shape[0].length; c++)
+                            if (shape[r][c] && y+r>=0 && y+r<ROWS-1 && board[y+r+1] && board[y+r+1][x+c]!==null) contact++;
+                    const scr = contact*30 - y*2 + full*100;
+                    if (scr > bestScore) { bestScore=scr; best={shape,x,y}; }
+                }
+            }
+            return best || {shape:cur.s, x:cur.x, y:ghostY()};
+        }
+        function step() {
+            if ((over||!cur) && demo) { startDemo(); return; }
+            if (over||!cur) return;
+            if (demo) {
+                const best = aiBest();
+                cur.s = best.shape; cur.x = best.x;
+                cur.y = best.y;
+                lock();
+            } else {
+                if (ok(cur.s, cur.x, cur.y+1)) cur.y++; else lock();
+            }
+        }
+
+        function startDemo() {
+            empty(); score=0; lines=0; level=1; over=false; demo=true;
+            next=null; spawn();
+            if (dropInterval) clearInterval(dropInterval);
+            dropInterval = setInterval(step, 300);
+            if (anim) cancelAnimationFrame(anim);
+            render();
+        }
+
+        function startPlay() {
+            empty(); score=0; lines=0; level=1; over=false; demo=false;
+            next=null; spawn();
+            if (dropInterval) clearInterval(dropInterval);
+            dropInterval = setInterval(step, Math.max(50,800-(level-1)*60));
+            if (anim) cancelAnimationFrame(anim);
+            render();
+        }
+        function render() {
+            const isDemo = demo && !over;
+            ctx.fillStyle=CLR.bg; ctx.fillRect(0,0,canvas.width,canvas.height);
+
+            if (isDemo) ctx.globalAlpha = 0.45;
+
+            ctx.strokeStyle=CLR.grid; ctx.lineWidth=0.5;
+            for (let r=0;r<=ROWS;r++){ctx.beginPath();ctx.moveTo(0,r*cellSize);ctx.lineTo(canvas.width,r*cellSize);ctx.stroke();}
+            for (let c=0;c<=COLS;c++){ctx.beginPath();ctx.moveTo(c*cellSize,0);ctx.lineTo(c*cellSize,canvas.height);ctx.stroke();}
+            for (let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(board[r][c]) blk(c,r,board[r][c]);
+            if (cur&&!over) {
+                const gy=demo?cur.y:ghostY();
+                for (let r=0;r<cur.s.length;r++) for(let c=0;c<cur.s[0].length;c++) if(cur.s[r][c]) {
+                    const dx=cur.x+c, dy=gy+r;
+                    ctx.fillStyle=demo?'rgba(83,74,183,0.15)':CLR.ghost;
+                    ctx.fillRect(dx*cellSize+1,dy*cellSize+1,cellSize-2,cellSize-2);
+                    if(!demo){ctx.strokeStyle=cur.c+'40';ctx.lineWidth=1;ctx.strokeRect(dx*cellSize+1,dy*cellSize+1,cellSize-2,cellSize-2);}
+                }
+                for (let r=0;r<cur.s.length;r++) for(let c=0;c<cur.s[0].length;c++) if(cur.s[r][c]) blk(cur.x+c,cur.y+r,cur.c);
+            }
+            ctx.globalAlpha = 1;
+            ctx.fillStyle=CLR.score; ctx.font='bold 15px "Segoe UI",system-ui,sans-serif';
+            ctx.textAlign='right'; ctx.textBaseline='top';
+            ctx.fillText('Score: '+score, canvas.width-8, 8);
+            if (demo && !over) {
+                ctx.fillStyle='rgba(10,10,18,0.4)'; ctx.fillRect(0,canvas.height/2-36,canvas.width,56);
+                ctx.fillStyle=CLR.score; ctx.font='bold 16px "Segoe UI",system-ui,sans-serif';
+                ctx.textAlign='center'; ctx.textBaseline='middle';
+                ctx.fillText('в–¶  Click to play',canvas.width/2,canvas.height/2-4);
+                ctx.fillStyle=CLR.text; ctx.font='12px "Segoe UI",system-ui,sans-serif';
+                ctx.fillText('or press Enter',canvas.width/2,canvas.height/2+20);
+            }
+            if (!demo && over) {
+                ctx.fillStyle='rgba(10,10,18,0.85)'; ctx.fillRect(0,canvas.height/2-44,canvas.width,88);
+                ctx.fillStyle='#EEEDFE'; ctx.font='bold 17px "Segoe UI",system-ui,sans-serif';
+                ctx.textAlign='center'; ctx.textBaseline='middle';
+                ctx.fillText('You can log in now...',canvas.width/2,canvas.height/2-10);
+                ctx.fillStyle='#7F77DD'; ctx.font='bold 15px "Segoe UI",system-ui,sans-serif';
+                ctx.fillText('or prove you can do better.',canvas.width/2,canvas.height/2+16);
+            }
+
+            anim=requestAnimationFrame(render);
+        }
+
+        function blk(x,y,color) {
+            var bx=x*cellSize,by=y*cellSize,s=cellSize;
+            ctx.fillStyle=color; ctx.fillRect(bx+1,by+1,s-2,s-2);
+            ctx.fillStyle='rgba(255,255,255,0.14)'; ctx.fillRect(bx+1,by+1,s-2,Math.max(2,s*0.18));
+            ctx.fillStyle='rgba(255,255,255,0.06)'; ctx.fillRect(bx+1,by+1,Math.max(1,s*0.1),s-2);
+            ctx.fillStyle='rgba(0,0,0,0.15)'; ctx.fillRect(bx+1,by+s-Math.max(2,s*0.15)-1,s-2,Math.max(2,s*0.15));
+        }
+        document.addEventListener('keydown',function(e){
+            if(document.activeElement&&document.activeElement.tagName==='INPUT') return;
+            if (demo && e.code==='Enter') { e.preventDefault(); startPlay(); return; }
+            if (demo) return;
+            switch(e.code){
+                case 'ArrowLeft':e.preventDefault();if(!over&&cur&&ok(cur.s,cur.x-1,cur.y))cur.x--;break;
+                case 'ArrowRight':e.preventDefault();if(!over&&cur&&ok(cur.s,cur.x+1,cur.y))cur.x++;break;
+                case 'ArrowDown':e.preventDefault();if(!over&&cur){if(ok(cur.s,cur.x,cur.y+1))cur.y++;else lock();}break;
+                case 'ArrowUp':e.preventDefault();if(!over&&cur){const r=rot(cur.s);if(ok(r,cur.x,cur.y))cur.s=r;else if(ok(r,cur.x-1,cur.y)){cur.s=r;cur.x--;}else if(ok(r,cur.x+1,cur.y)){cur.s=r;cur.x++;}}break;
+                case 'Space':e.preventDefault();if(!over&&cur){cur.y=ghostY();lock();}break;
+            }
+        });
+        canvas.addEventListener('click',function(){
+            canvas.focus();
+            if (demo) startPlay();
+            else if (over) startPlay();
+        });
+        function resize() {
+            const p=document.getElementById('tetrisPanel');if(!p)return;
+            const gap=10, w=p.clientWidth-gap*2, h=p.clientHeight-gap*2;
+            const c=Math.max(8,Math.floor(Math.min(w/COLS, h/ROWS)));
+            cellSize=c;
+            canvas.width=COLS*c; canvas.height=ROWS*c;
+            canvas.style.width=canvas.width+'px'; canvas.style.height=canvas.height+'px';
+        }
+        startDemo(); resize(); window.addEventListener('resize',resize);
+    })();
+</script>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const ToastStack = {
+        active: [], gap: 10, baseBottom: 32,
+        push(id) {
+            const el=document.getElementById(id); if(!el)return;
+            const i=this.active.indexOf(id); if(i!==-1)this.active.splice(i,1);
+            this.active.push(id); this.reposition(); el.classList.add('show');
+            setTimeout(()=>this.remove(id),4000);
+        },
+        remove(id) {
+            const el=document.getElementById(id); if(!el)return;
+            el.classList.remove('show'); this.active=this.active.filter(x=>x!==id);
+            setTimeout(()=>this.reposition(),350);
+        },
+        reposition() {
+            this.active.forEach((id,i)=>{
+                const el=document.getElementById(id),h=el.offsetHeight;
+                el.style.bottom=(this.baseBottom+i*(h+this.gap))+'px';
+            });
+        }
+    };
+
+    const errorType = /*[[${error}]]*/ null;
+    const toastMap = { 'bad_credentials':'toastBadCredentials','wrong_provider':'toastWrongProvider','system_error':'toastSystemError','auth_failed':'toastAuthFailed','rate_limited':'toastRateLimited','steam_auth_failed':'toastSteamAuthFailed' };
+    const errEl = document.getElementById('inlineError');
+    const errorMsgs = { 'bad_credentials':'Incorrect username or password.','wrong_provider':'This account was created via Steam or Google. Use the appropriate button above to log in.','system_error':'The server is currently unavailable. Please try again later.','auth_failed':'Google login failed. Please try again.','rate_limited':'Too many login attempts. Please wait a moment.','steam_auth_failed':'Steam authentication failed. Please try again.' };
+    if (errorType && errorMsgs[errorType]) { errEl.textContent=errorMsgs[errorType]; errEl.classList.add('show'); }
+    if (errorType && toastMap[errorType]) ToastStack.push(toastMap[errorType]);
+    const isLogout = /*[[${logout}]]*/ null; if (isLogout) ToastStack.push('toastLogout');
+    const registered = /*[[${registered}]]*/ null; if (registered) ToastStack.push('toastRegistered');
+
+    document.getElementById('loginForm').addEventListener('submit',function(e){
+        const u=document.getElementById('usernameInput').value.trim(); const p=document.getElementById('passwordInput').value.trim();
+        if(!u||!p){
+            e.preventDefault(); errEl.textContent='Game Over. Your quest form is incomplete. Retry?'; errEl.classList.add('show');
+            if(!u)document.getElementById('usernameInput').classList.add('input-error');
+            if(!p)document.getElementById('passwordInput').classList.add('input-error');
+            ToastStack.push('toastEmptyInventory');
+        } else errEl.classList.remove('show');
+    });
+    document.querySelectorAll('.form-input').forEach(i=>{
+        i.addEventListener('input',function(){
+            this.classList.remove('input-error');
+            const all=document.getElementById('usernameInput').value.trim()&&document.getElementById('passwordInput').value.trim();
+            if(all)errEl.classList.remove('show');
+        });
+    });
+
+    const isGoogleConfigured = /*[[${isGoogleEnabled}]]*/ false;
+    function socialLogin(provider) {
+        if (provider === 'google') {
+            if (isGoogleConfigured) {
+                window.location.href = '/oauth2/authorization/google';
+            } else {
+                document.getElementById('notConfiguredTitle').textContent = 'Google login not configured';
+                document.getElementById('notConfiguredDesc').textContent = 'Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your environment.';
+                ToastStack.push('toastNotConfigured');
+            }
+        } else if (provider === 'steam') {
+            fetch('/steam/health')
+                .then(r => { if (r.ok) { window.location.href = '/steam/login'; } else { throw new Error(); } })
+                .catch(() => {
+                    document.getElementById('notConfiguredTitle').textContent = 'Steam service unavailable';
+                    document.getElementById('notConfiguredDesc').textContent = 'Make sure the Flask API is running on port 5000 with Steam configured.';
+                    ToastStack.push('toastNotConfigured');
+                });
+        }
+    }
+    /*]]>*/
+</script>
+
+<div id="forgotModal" class="modal-overlay">
+    <div class="modal-card">
+        <span class="modal-close" onclick="closeForgotModal()">&times;</span>
+        <h2 class="modal-heading" id="forgotHeading">Forgot Your Password?</h2>
+        <p class="modal-text" id="forgotSubtext">Enter your email and we'll send you a reset link.</p>
+        <div id="forgotFormWrap">
+            <div class="form-group">
+                <label for="forgotEmail">Email</label>
+                <input type="email" id="forgotEmail" placeholder="hero@kingdom.com" class="form-input">
+            </div>
+            <button type="button" class="auth-btn" onclick="sendReset()">Send Reset Link</button>
+        </div>
+        <div id="forgotResult" style="display:none;"></div>
+    </div>
+</div>
+<script>
+function openForgotModal(){
+    document.getElementById('forgotModal').classList.add('show');
+    document.getElementById('forgotFormWrap').style.display='block';
+    document.getElementById('forgotResult').style.display='none';
+    document.getElementById('forgotHeading').textContent='Forgot Your Password?';
+    document.getElementById('forgotSubtext').textContent="Enter your email and we'll send you a reset link.";
+    document.getElementById('forgotEmail').value='';
+}
+function closeForgotModal(){document.getElementById('forgotModal').classList.remove('show')}
+document.getElementById('forgotModal').addEventListener('click',function(e){if(e.target===this)closeForgotModal()});
+function sendReset(){
+    var e=document.getElementById('forgotEmail').value.trim();
+    if(!e){return;}
+    var btn=document.querySelector('#forgotFormWrap .auth-btn');
+    btn.textContent='Sending...';btn.disabled=true;
+    var csrfToken=document.querySelector('meta[name="_csrf"]').content;
+    var csrfHeader=document.querySelector('meta[name="_csrf_header"]').content;
+    fetch('/forgot-password',{
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded',[csrfHeader]:csrfToken},
+        body:'email='+encodeURIComponent(e)
+    }).then(function(r){
+        if(r.status===429){
+            btn.textContent='Send Reset Link';btn.disabled=false;
+            alert('Too many attempts. Please try again later.');
+            return null;
+        }
+        return r.text();
+    }).then(function(){
+        document.getElementById('forgotFormWrap').style.display='none';
+        document.getElementById('forgotHeading').textContent='Email Sent!';
+        document.getElementById('forgotSubtext').textContent='';
+        var res=document.getElementById('forgotResult');
+        res.style.display='block';
+        res.innerHTML='<p style="color:#80e080;font-size:0.85rem;margin:0;">If an account exists with <strong>'+e+'</strong>, a password reset link has been sent. Check your inbox.</p>';
+    }).catch(function(){
+        btn.textContent='Send Reset Link';btn.disabled=false;
+    });
+}
+</script>
+<script th:src="@{/js/logo-nav.js}"></script>
+<script th:src="@{/js/achievements.js}"></script>
+<script th:inline="none">
+    (function() {
+        var hour = new Date().getHours();
+        if (hour >= 0 && hour < 5) {
+            NQAchievements.checkAndShow('night_owl', 'Achievement Unlocked: Night Owl', 'Burning the midnight oil? The realm never sleeps.');
+        }
+    })();
+</script>
+</body>
+</html>

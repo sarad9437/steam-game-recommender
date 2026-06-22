@@ -1,0 +1,70 @@
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: steam-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: steam_recommender
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ml-engine:
+    build:
+      context: .
+      dockerfile: ml-engine/Dockerfile
+    container_name: steam-ml-engine
+    restart: unless-stopped
+    environment:
+      STEAM_API_KEY: ${STEAM_API_KEY:-}
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:-change-me}
+      BASE_URL: http://ml-engine:5000
+      MODEL_DIR: /app/saved_models
+      DATA_DIR: /app/data
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./saved_models:/app/saved_models:ro
+      - ./data:/app/data:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: steam-backend
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      ML_ENGINE_URL: http://ml-engine:5000
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: steam_recommender
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-admin123}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      SESSION_SECRET: ${SESSION_SECRET:-change-me}
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ml-engine:
+        condition: service_started
+
+volumes:
+  mysql_data:

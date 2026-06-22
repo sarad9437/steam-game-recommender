@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next Quest</title>
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/images/favicon.png}">
+    <link rel="icon" type="image/png" sizes="64x64" th:href="@{/images/favicon.png}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { height: 100%; overflow: hidden; margin: 0; }
+        .auth-left { overflow: hidden; }
+        .auth-container { max-height: calc(100vh - 20px); }
+        .form-group { margin-bottom: 12px; }
+        .field-error { font-size: 0.67rem; line-height: 1.2; }
+        #inlineError {
+            visibility: hidden; opacity: 0;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+            padding: 11px 14px; margin-bottom: 16px;
+            border-radius: 8px; font-size: 0.85rem; line-height: 1.5;
+            background: #130808; border: 1px solid #4a1515; color: #e08080;
+            box-sizing: border-box;
+        }
+        #inlineError.show { visibility: visible; opacity: 1; }
+        .register-split .logo-img { height: 70px; }
+        .register-split .auth-heading { font-size: 1.15rem; margin-bottom: 2px; }
+        .register-split .auth-subtitle { font-size: 0.75rem; margin-bottom: 10px; }
+        .register-split .social-btn { padding: 8px; font-size: 0.8rem; margin-bottom: 5px; }
+        .register-split .divider { margin: 10px 0; }
+        .register-split .form-group { margin-bottom: 6px; }
+        .register-split .form-group label { font-size: 0.65rem; margin-bottom: 3px; }
+        .register-split .form-input { padding: 8px 12px; font-size: 0.8rem; }
+        .register-split .auth-btn { padding: 9px; font-size: 0.85rem; margin-top: 2px; }
+        .register-split .auth-link { font-size: 0.75rem; margin-top: 8px; }
+        .register-split .hearts-row { min-height: 18px; margin-top: 3px; }
+        .register-split .hearts-row .heart-svg { width: 16px; height: 16px; }
+        .register-split .strength-label { font-size: 0.62rem; }
+        .register-split .password-match-msg { font-size: 0.62rem; margin-top: 2px; }
+    </style>
+</head>
+<body class="auth-page">
+<script th:src="@{/js/theme.js}"></script>
+<script>(function(){var c=document.createElement('canvas');c.id='starfield-canvas';document.body.insertBefore(c,document.body.firstChild);var x=c.getContext('2d');var W,H,S=250,M=500;function r(){W=c.width=window.innerWidth;H=c.height=window.innerHeight}window.addEventListener('resize',r);r();var t=[];for(var i=0;i<S;i++){t.push({x:(Math.random()-0.5)*2,y:(Math.random()-0.5)*2,z:Math.random()*M,sp:0.5+Math.random()*1.2,sz:0.5+Math.random(),tp:Math.random()*6.3,ts:0.015+Math.random()*0.035})}var o=0;function a(){x.clearRect(0,0,W,H);o+=0.00015;for(var i=0;i<S;i++){var s=t[i];s.z-=s.sp;if(s.z<=0){s.x=(Math.random()-0.5)*2;s.y=(Math.random()-0.5)*2;s.z=M;s.sp=0.5+Math.random()*1.2;s.tp=Math.random()*6.3}s.tp+=s.ts;var k=M/s.z,px=W/2+Math.cos(o)*W*0.08+s.x*k*220,py=H/2+Math.sin(o*0.7)*H*0.05+s.y*k*220;if(px<0||px>W||py<0||py>H)continue;var rr=s.sz*(1-s.z/M)*4;if(rr<0.8)rr=0.8;var al=Math.max(0.4,1.2-s.z/M);al*=0.6+0.4*Math.sin(s.tp);x.fillStyle=(i%5===0?'rgba(175,169,236,':'rgba(238,237,254,')+al.toFixed(2)+')';x.beginPath();x.arc(px,py,rr,0,Math.PI*2);x.fill()}requestAnimationFrame(a)}a()})();</script>
+<div class="auth-split register-split">
+
+    <div class="auth-left">
+        <div class="auth-container">
+
+            <div class="auth-logo">
+                <a href="/"><img th:src="@{/images/logo.png}" alt="Next Quest" class="logo-img"></a>
+            </div>
+
+            <h1 class="auth-heading">New Account</h1>
+            <p class="auth-subtitle">Every legend starts somewhere</p>
+
+            <div id="inlineError" class="alert alert-error"></div>
+            <div th:if="${rateLimited}" class="alert alert-error" style="display:block">
+                Too many registration attempts. Please try again later.
+            </div>
+
+            <a th:if="${isSteamEnabled}" href="/steam/login" class="social-btn steam-btn">рџЋ® Sign in with Steam</a>
+            <a th:if="${isGoogleEnabled}" href="/oauth2/authorization/google" class="social-btn google-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" style="flex-shrink:0">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Sign in with Google
+            </a>
+
+            <div class="divider"><span>or register with email</span></div>
+
+            <form id="registerForm"
+                  th:action="@{/register}"
+                  th:object="${registerRequest}"
+                  method="post"
+                  novalidate>
+
+                <div class="form-group">
+                    <label for="usernameInput">Username</label>
+                    <input type="text" id="usernameInput" th:field="*{username}"
+                           placeholder="TheChosenOne" class="form-input"
+                           th:classappend="${#fields.hasErrors('username')} ? 'input-error'">
+                    <span th:if="${#fields.hasErrors('username')}" class="field-error">
+                            Your hero name must be between 3 and 50 characters.
+                        </span>
+                    <span th:if="${usernameError == 'taken'}" class="field-error">
+                            This hero name is already claimed by another warrior. Choose a different one.
+                        </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="emailInput">Email</label>
+                    <input type="email" id="emailInput" th:field="*{email}"
+                           placeholder="hero@kingdom.com" class="form-input"
+                           th:classappend="${#fields.hasErrors('email')} ? 'input-error'">
+                    <span th:if="${#fields.hasErrors('email')}" class="field-error">
+                            That email address looks cursed...try something like hero@kingdom.com.
+                        </span>
+                    <span th:if="${emailError == 'taken'}" class="field-error">
+                            This email address is already bound to another hero.
+                        </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="passwordInput">Password</label>
+                    <input type="password" id="passwordInput" th:field="*{password}"
+                           placeholder="вЂўвЂўвЂўвЂўвЂўвЂўвЂўвЂў" class="form-input"
+                           th:classappend="${#fields.hasErrors('password')} ? 'input-error'">
+                    <span th:if="${#fields.hasErrors('password')}" class="field-error">
+                            Your spell is too weak. It needs at least 6 characters.
+                        </span>
+                    <div class="hearts-row" id="heartsRow"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmInput">Confirm password</label>
+                    <input type="password" id="confirmInput" th:field="*{confirmPassword}"
+                           placeholder="вЂўвЂўвЂўвЂўвЂўвЂўвЂўвЂў" class="form-input"
+                           th:classappend="${#fields.hasErrors('confirmPassword')} ? 'input-error'">
+                    <div id="matchMsg" class="password-match-msg"></div>
+                </div>
+
+                <button type="submit" class="auth-btn">Create your character</button>
+            </form>
+
+            <p class="auth-link">
+                Already a hero? <a href="/login">Login here.</a>
+            </p>
+
+        </div>
+    </div>
+
+    <div class="auth-right" id="breakoutPanel">
+        <div class="auth-right-content">
+            <div class="tetris-wrapper">
+                <canvas id="breakoutCanvas" tabindex="0"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function heartSVG(filled, golden) {
+        let fill, stroke;
+        if (!filled)     { fill = 'none';    stroke = '#3C3489'; }
+        else if (golden) { fill = '#FFD700'; stroke = '#FFD700'; }
+        else             { fill = '#e03030'; stroke = '#e03030'; }
+        const pixels = [
+            [1,0],[2,0],[4,0],[5,0],
+            [0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],
+            [0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],
+            [0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3],
+            [1,4],[2,4],[3,4],[4,4],[5,4],
+            [2,5],[3,5],[4,5],[3,6]
+        ];
+        const s = 3;
+        const rects = pixels.map(([x,y]) =>
+            `<rect x="${x*s}" y="${y*s}" width="${s}" height="${s}" fill="${fill}" stroke="${stroke}" stroke-width="0.3"/>`
+        ).join('');
+        return `<svg class="heart-svg${filled?' filled':''}" viewBox="0 0 ${7*s} ${7*s}" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+    }
+
+    const heartsRow = document.getElementById('heartsRow');
+
+    function renderHearts(count, labelText, labelClass) {
+        const golden = count === 5;
+        heartsRow.innerHTML = '';
+        for (let i = 0; i < 5; i++) {
+            const w = document.createElement('span');
+            w.innerHTML = heartSVG(i < count, golden);
+            heartsRow.appendChild(w);
+        }
+        if (labelText) {
+            const lbl = document.createElement('span');
+            lbl.className = `strength-label ${labelClass}`;
+            lbl.textContent = labelText;
+            heartsRow.appendChild(lbl);
+        }
+    }
+
+    renderHearts(0, '', 'strength-0');
+
+    const strengthLevels = [
+        { label: '',          cls: 'strength-0' },
+        { label: 'Very Weak', cls: 'strength-1' },
+        { label: 'Weak',      cls: 'strength-2' },
+        { label: 'Fair',      cls: 'strength-3' },
+        { label: 'Strong',    cls: 'strength-4' },
+        { label: 'Legendary', cls: 'strength-5' },
+    ];
+
+    document.getElementById('passwordInput').addEventListener('input', function() {
+        const val = this.value;
+        let score = 0;
+        if (val.length >= 6)          score++;
+        if (/[a-z]/.test(val))        score++;
+        if (/[A-Z]/.test(val))        score++;
+        if (/[0-9]/.test(val))        score++;
+        if (/[^a-zA-Z0-9]/.test(val)) score++;
+        const lvl = val.length === 0 ? 0 : score;
+        renderHearts(lvl, strengthLevels[lvl].label, strengthLevels[lvl].cls);
+        checkMatch();
+    });
+
+    function checkMatch() {
+        const pw  = document.getElementById('passwordInput').value;
+        const cpw = document.getElementById('confirmInput').value;
+        const msg = document.getElementById('matchMsg');
+        if (cpw.length === 0) { msg.style.display = 'none'; return; }
+        if (pw === cpw) {
+            msg.style.display = 'block';
+            msg.className = 'password-match-msg match-ok';
+            msg.textContent = 'Password match вњ“';
+        } else {
+            msg.style.display = 'block';
+            msg.className = 'password-match-msg match-err';
+            msg.textContent = "Passwords don't match yet...";
+        }
+    }
+
+    document.getElementById('confirmInput').addEventListener('input', checkMatch);
+
+    const errEl = document.getElementById('inlineError');
+
+    const serverError = /*[[${error}]]*/ null;
+    if (serverError) {
+        errEl.textContent = serverError;
+        errEl.classList.add('show');
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        const ids = ['usernameInput','emailInput','passwordInput','confirmInput'];
+        let empty = false;
+        ids.forEach(id => {
+            if (!document.getElementById(id).value.trim()) {
+                document.getElementById(id).classList.add('input-error');
+                empty = true;
+            }
+        });
+        errEl.classList.remove('show');
+        if (empty) {
+            e.preventDefault();
+            errEl.textContent = 'You can\'t start a quest with an empty inventory. Fill in all fields.';
+            errEl.classList.add('show');
+            return;
+        }
+        const email = document.getElementById('emailInput').value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            e.preventDefault();
+            errEl.textContent = 'That email address looks cursed...try something like hero@kingdom.com.';
+            errEl.classList.add('show');
+            document.getElementById('emailInput').classList.add('input-error');
+            return;
+        }
+        const pw  = document.getElementById('passwordInput').value;
+        const cpw = document.getElementById('confirmInput').value;
+        if (pw.length < 6) {
+            e.preventDefault();
+            errEl.textContent = 'Your spell is too weak to cast. It needs at least 6 characters.';
+            errEl.classList.add('show');
+            document.getElementById('passwordInput').classList.add('input-error');
+            return;
+        }
+        if (pw !== cpw) {
+            e.preventDefault();
+            errEl.textContent = 'Your saves are corrupted. Passwords do not match. Retry?';
+            errEl.classList.add('show');
+            document.getElementById('confirmInput').classList.add('input-error');
+            return;
+        }
+    });
+
+    document.querySelectorAll('.form-input').forEach(input => {
+        input.addEventListener('input', function() {
+            this.classList.remove('input-error');
+            const allFilled = ['usernameInput','emailInput','passwordInput','confirmInput']
+                .every(id => document.getElementById(id).value.trim());
+            if (allFilled) errEl.classList.remove('show');
+        });
+    });
+</script>
+
+<script th:inline="none">
+    (function() {
+        const canvas = document.getElementById('breakoutCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const COLS = 8, ROWS = 5;
+        const ROW_CLR = ['#4A3A9A','#7C5CF0','#F5C842','#E8556D','#3DB8A8'];
+        const CLR = { bg:'#0a0a12', grid:'rgba(83,74,183,0.08)', text:'#3C3489', score:'#7F77DD', paddle:'#EEEDFE', ball:'#EEEDFE' };
+
+        let paddleX, ballX, ballY, ballDX, ballDY, bricks, lives, score, over, demo, anim, tick;
+        let pw, ph, br, bw, bh, gap, mouseX;
+
+        function calc() {
+            pw = canvas.width * 0.18; ph = canvas.height * 0.025;
+            br = Math.min(canvas.width, canvas.height) * 0.012;
+            gap = Math.min(canvas.width, canvas.height) * 0.01;
+            bw = (canvas.width - (COLS + 1) * gap) / COLS;
+            bh = canvas.height * 0.04;
+        }
+
+        function init(d) {
+            demo = d; over = false; score = 0; lives = 3;
+            calc(); paddleX = canvas.width / 2 - pw / 2;
+            ballX = canvas.width / 2; ballY = canvas.height - ph - br * 4;
+            const s = Math.min(canvas.width, canvas.height) * 0.011;
+            ballDX = (Math.random() > 0.5 ? 1 : -1) * s;
+            ballDY = -s;
+            bricks = [];
+            for (let r = 0; r < ROWS; r++)
+                for (let c = 0; c < COLS; c++)
+                    bricks.push({ x: gap + c * (bw + gap), y: gap * 2 + r * (bh + gap), w: bw, h: bh, alive: true, color: ROW_CLR[r] });
+        }
+
+        function step() {
+            if (over) { if (demo) { startDemo(); } return; }
+            ballX += ballDX; ballY += ballDY;
+            if (ballX - br < 0) { ballX = br; ballDX = -ballDX; }
+            if (ballX + br > canvas.width) { ballX = canvas.width - br; ballDX = -ballDX; }
+            if (ballY - br < 0) { ballY = br; ballDY = -ballDY; }
+            if (ballDY > 0 && ballY + br >= canvas.height - ph && ballY + br <= canvas.height - ph + spd() + 2 &&
+                ballX >= paddleX && ballX <= paddleX + pw) {
+                ballDY = -ballDY;
+                const off = (ballX - (paddleX + pw / 2)) / (pw / 2);
+                ballDX += off * spd() * 0.5;
+                const max = spd() * 1.5;
+                if (ballDX > max) ballDX = max; if (ballDX < -max) ballDX = -max;
+            }
+            if (ballY + br > canvas.height) {
+                if (demo) { startDemo(); return; }
+                lives--; if (lives <= 0) { over = true; return; }
+                ballX = canvas.width / 2; ballY = canvas.height - ph - br * 4;
+                ballDX = (Math.random() > 0.5 ? 1 : -1) * spd(); ballDY = -spd();
+            }
+            for (const b of bricks) {
+                if (!b.alive) continue;
+                if (ballX + br > b.x && ballX - br < b.x + b.w && ballY + br > b.y && ballY - br < b.y + b.h) {
+                    b.alive = false; ballDY = -ballDY; score += 10; break;
+                }
+            }
+            if (bricks.every(b => !b.alive)) {
+                for (let r = 0; r < ROWS; r++)
+                    for (let c = 0; c < COLS; c++) {
+                        const i = r * COLS + c; if (!bricks[i]) continue;
+                        bricks[i].alive = true; bricks[i].x = gap + c * (bw + gap); bricks[i].y = gap * 2 + r * (bh + gap);
+                    }
+                return;
+            }
+            if (demo) {
+                const t = ballX, s = spd() * 0.8;
+                if (paddleX + pw / 2 < t - s) paddleX += s;
+                else if (paddleX + pw / 2 > t + s) paddleX -= s;
+                paddleX = Math.max(0, Math.min(canvas.width - pw, paddleX));
+            } else if (mouseX !== undefined) {
+                const t = mouseX - pw / 2;
+                paddleX = Math.max(0, Math.min(canvas.width - pw, t));
+            }
+        }
+
+        function spd() { return Math.min(canvas.width, canvas.height) * 0.011; }
+
+        function startDemo() { init(true); if (tick) clearInterval(tick); tick = setInterval(step, 16); cancelAnimationFrame(anim); render(); }
+        function startPlay() { init(false); if (tick) clearInterval(tick); tick = setInterval(step, 16); cancelAnimationFrame(anim); render(); }
+
+        function render() {
+            const isDemo = demo && !over;
+            ctx.fillStyle = CLR.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            if (isDemo) ctx.globalAlpha = 0.45;
+            ctx.strokeStyle = CLR.grid; ctx.lineWidth = 0.5;
+            for (let r = 0; r <= ROWS + 6; r++) { ctx.beginPath(); ctx.moveTo(0, r * (canvas.height / (ROWS + 6))); ctx.lineTo(canvas.width, r * (canvas.height / (ROWS + 6))); ctx.stroke(); }
+            for (let c = 0; c <= COLS + 2; c++) { ctx.beginPath(); ctx.moveTo(c * (canvas.width / (COLS + 2)), 0); ctx.lineTo(c * (canvas.width / (COLS + 2)), canvas.height); ctx.stroke(); }
+            for (const b of bricks) if (b.alive) {
+                ctx.fillStyle = b.color; ctx.fillRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2);
+                ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(b.x + 1, b.y + 1, b.w - 2, Math.max(2, b.h * 0.18));
+                ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(b.x + 1, b.y + 1, Math.max(1, b.w * 0.08), b.h - 2);
+                ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(b.x + 1, b.y + b.h - Math.max(2, b.h * 0.15) - 1, b.w - 2, Math.max(2, b.h * 0.15));
+            }
+            ctx.fillStyle = CLR.paddle; ctx.fillRect(paddleX, canvas.height - ph, pw, ph);
+            ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(paddleX, canvas.height - ph, pw, 3);
+            ctx.beginPath(); ctx.arc(ballX, ballY, br, 0, Math.PI * 2); ctx.fillStyle = CLR.ball; ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.arc(ballX - br * 0.3, ballY - br * 0.3, br * 0.35, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+            const barH = 32;
+            ctx.fillStyle = 'rgba(10,10,18,0.7)'; ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+            ctx.fillStyle = CLR.score; ctx.font = 'bold 15px "Segoe UI",system-ui,sans-serif';
+            ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            ctx.fillText('Score: ' + score, 10, canvas.height - barH / 2);
+            ctx.fillStyle = CLR.paddle; ctx.textAlign = 'right';
+            ctx.fillText('вќ¤'.repeat(Math.max(0, lives)), canvas.width - 10, canvas.height - barH / 2);
+            if (demo && !over) {
+                ctx.fillStyle = 'rgba(10,10,18,0.4)'; ctx.fillRect(0, canvas.height / 2 - 36, canvas.width, 56);
+                ctx.fillStyle = CLR.score; ctx.font = 'bold 16px "Segoe UI",system-ui,sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('в–¶  Click to play', canvas.width / 2, canvas.height / 2 - 4);
+                ctx.fillStyle = CLR.text; ctx.font = '12px "Segoe UI",system-ui,sans-serif';
+                ctx.fillText('or press Enter', canvas.width / 2, canvas.height / 2 + 20);
+            }
+            if (!demo && over) {
+                ctx.fillStyle = 'rgba(10,10,18,0.85)'; ctx.fillRect(0, canvas.height / 2 - 44, canvas.width, 88);
+                ctx.fillStyle = '#EEEDFE'; ctx.font = 'bold 17px "Segoe UI",system-ui,sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('You can register now...', canvas.width / 2, canvas.height / 2 - 10);
+                ctx.fillStyle = '#7F77DD'; ctx.font = 'bold 15px "Segoe UI",system-ui,sans-serif';
+                ctx.fillText('or prove you can do better.', canvas.width / 2, canvas.height / 2 + 16);
+            }
+
+            anim = requestAnimationFrame(render);
+        }
+        document.addEventListener('keydown', function(e) {
+            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+            if (demo && e.code === 'Enter') { e.preventDefault(); startPlay(); return; }
+        });
+        canvas.addEventListener('click', function() { canvas.focus(); if (demo) startPlay(); else if (over) startPlay(); });
+        canvas.addEventListener('mousemove', function(e) {
+            const r = canvas.getBoundingClientRect();
+            mouseX = (e.clientX - r.left) * (canvas.width / r.width);
+        });
+        canvas.addEventListener('mouseleave', function() { mouseX = undefined; });
+        function resize() {
+            const p = document.getElementById('breakoutPanel'); if (!p) return;
+            const g = 10, w = p.clientWidth - g * 2, h = p.clientHeight - g * 2;
+            const c = Math.max(8, Math.floor(Math.min(w / COLS, h / (ROWS + 6))));
+            canvas.width = COLS * c; canvas.height = (ROWS + 6) * c;
+            canvas.style.width = canvas.width + 'px'; canvas.style.height = canvas.height + 'px';
+            if (tick) { if (demo) startDemo(); else startPlay(); }
+        }
+        startDemo(); resize(); window.addEventListener('resize', resize);
+    })();
+</script>
+<script th:src="@{/js/logo-nav.js}"></script>
+</body>
+</html>

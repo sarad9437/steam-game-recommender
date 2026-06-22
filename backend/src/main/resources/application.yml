@@ -1,0 +1,61 @@
+server:
+  port: ${SERVER_PORT:8080}
+  tomcat:
+    buffer-size: 131072
+
+python:
+  api:
+    url: ${ML_ENGINE_URL:http://localhost:5000}
+
+steam:
+  api:
+    key: ${STEAM_API_KEY:}
+  openid:
+    url: https://steamcommunity.com/openid/login
+  base-url: ${STEAM_BASE_URL:http://localhost:8080}
+
+spring:
+  application:
+    name: steam-recommender
+
+  datasource:
+    url: 'jdbc:h2:file:./data/steamrecdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE'
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+
+  cache:
+    type: simple
+
+  flyway:
+    enabled: false
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+logging:
+  level:
+    org.springframework.security: INFO
+    org.springframework.security.oauth2: INFO

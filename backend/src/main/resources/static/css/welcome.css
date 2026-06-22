@@ -1,0 +1,125 @@
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.welcome-video {
+    width: 60vw;
+    height: auto;
+    max-height: 60vh;
+    display: block;
+    z-index: 1;
+}
+
+
+.splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.splash-text {
+    color: #3C3489;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    animation: splashBlink 1.2s ease-in-out infinite;
+}
+
+@keyframes splashBlink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.2; }
+}
+
+
+.login-toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    background: #12101e;
+    border: 1px solid #534AB7;
+    border-radius: 10px;
+    padding: 14px 18px;
+    gap: 14px;
+    min-width: 280px;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    pointer-events: none;
+    box-shadow: 0 4px 30px rgba(83, 74, 183, 0.2);
+}
+
+.login-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.login-toast-inner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+}
+
+.login-toast-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.login-toast-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.login-toast-title {
+    font-size: 0.68rem;
+    color: #7F77DD;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+}
+
+.login-toast-desc {
+    font-size: 0.88rem;
+    color: #EEEDFE;
+    font-weight: 500;
+}
+
+
+.skip-hint {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    color: #3C3489;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    pointer-events: none;
+}
+
+.skip-hint.show {
+    opacity: 0.6;
+}

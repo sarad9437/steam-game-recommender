@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next Quest</title>
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/images/favicon.png}">
+    <link rel="icon" type="image/png" sizes="64x64" th:href="@{/images/favicon.png}">
+    <link rel="stylesheet" th:href="@{/css/welcome.css}">
+</head>
+<body>
+
+    
+    <div id="loginToast" class="login-toast">
+        <div class="login-toast-inner">
+            <span class="login-toast-icon">рџЏ†</span>
+            <div class="login-toast-text">
+                <span class="login-toast-title">Quest Accepted</span>
+                <span class="login-toast-desc" id="toastDesc">Welcome back, adventurer!</span>
+            </div>
+        </div>
+    </div>
+
+
+<div id="splashScreen" class="splash-screen">
+    <p class="splash-text">Press any key to continue</p>
+</div>
+
+
+<video class="welcome-video" playsinline id="welcomeVideo">
+    <source th:src="@{/videos/logo.mp4}" type="video/mp4">
+</video>
+
+    <div id="skipHint" class="skip-hint">Skip вЂ” press any key</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const destination = urlParams.get('returnTo') || '/dashboard';
+    const video = document.getElementById('welcomeVideo');
+    const splash = document.getElementById('splashScreen');
+    const toast = document.getElementById('loginToast');
+    const toastDesc = document.getElementById('toastDesc');
+    const skipHint = document.getElementById('skipHint');
+    let videoStarted = false;
+
+    const messages = [
+        "Welcome back, adventurer!",
+        "Save file loaded. Resuming quest...",
+        "Character Created. Welcome to the realm!",
+        "Your quest awaits, hero.",
+        "New side quest unlocked: 'Rate Some Games'",
+        "Loading... You're in.",
+        "Good to see you again. The realm missed you.",
+        "Continue where you left off, champion.",
+        "Spawn point set. Welcome to Next Quest!",
+        "Tutorial completed. The real quest begins now.",
+    ];
+
+    toastDesc.textContent = messages[Math.floor(Math.random() * messages.length)];
+
+    video.addEventListener('ended', () => window.location.href = destination);
+
+    function startVideo() {
+        if (videoStarted) {
+            window.location.href = destination;
+            return;
+        }
+        videoStarted = true;
+        splash.style.transition = 'opacity 0.4s ease';
+        splash.style.opacity = '0';
+        setTimeout(() => splash.style.display = 'none', 400);
+        skipHint.classList.add('show');
+        video.muted = false;
+        video.play().catch(() => {
+            video.muted = true;
+            video.play();
+        });
+    }
+
+    splash.addEventListener('click', startVideo);
+    document.addEventListener('keydown', startVideo);
+    video.addEventListener('keydown', function(e) { e.preventDefault(); startVideo(); });
+
+    setTimeout(() => toast.classList.add('show'), 400);
+    setTimeout(() => toast.classList.remove('show'), 4200);
+</script>
+
+</body>
+</html>

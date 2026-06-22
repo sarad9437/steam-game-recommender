@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.parameterName}"/>
+    <title>Next Quest</title>
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/images/favicon.png}">
+    <link rel="icon" type="image/png" sizes="64x64" th:href="@{/images/favicon.png}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/recommendations.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+    <link rel="stylesheet" th:href="@{/css/recommendations_page.css}">
+</head>
+<body class="auth-page">
+<script>(function(){var c=document.createElement('canvas');c.id='starfield-canvas';document.body.insertBefore(c,document.body.firstChild);var x=c.getContext('2d');var W,H,S=250,M=500;function r(){W=c.width=window.innerWidth;H=c.height=window.innerHeight}window.addEventListener('resize',r);r();var t=[];for(var i=0;i<S;i++){t.push({x:(Math.random()-0.5)*2,y:(Math.random()-0.5)*2,z:Math.random()*M,sp:0.5+Math.random()*1.2,sz:0.5+Math.random(),tp:Math.random()*6.3,ts:0.015+Math.random()*0.035})}var o=0;function a(){x.clearRect(0,0,W,H);o+=0.00015;for(var i=0;i<S;i++){var s=t[i];s.z-=s.sp;if(s.z<=0){s.x=(Math.random()-0.5)*2;s.y=(Math.random()-0.5)*2;s.z=M;s.sp=0.5+Math.random()*1.2;s.tp=Math.random()*6.3}s.tp+=s.ts;var k=M/s.z,px=W/2+Math.cos(o)*W*0.08+s.x*k*220,py=H/2+Math.sin(o*0.7)*H*0.05+s.y*k*220;if(px<0||px>W||py<0||py>H)continue;var rr=s.sz*(1-s.z/M)*4;if(rr<0.8)rr=0.8;var al=Math.max(0.4,1.2-s.z/M);al*=0.6+0.4*Math.sin(s.tp);x.fillStyle=(i%5===0?'rgba(175,169,236,':'rgba(238,237,254,')+al.toFixed(2)+')';x.beginPath();x.arc(px,py,rr,0,Math.PI*2);x.fill()}requestAnimationFrame(a)}a()})();</script>
+
+<audio id="coinSound" preload="auto">
+    <source th:src="@{/sounds/coin.mp3}" type="audio/mpeg">
+</audio>
+
+<nav class="rec-nav">
+    <a href="/" class="header-logo" style="display:flex;align-items:center;">
+        <img th:src="@{/images/logo-light.png}" alt="Next Quest" class="rec-nav-logo-img logo-main">
+        <img th:src="@{/images/logo.png}" alt="Next Quest" class="rec-nav-logo-img logo-alt">
+    </a>
+    <div class="rec-nav-links">
+        <a href="/dashboard" class="rec-nav-link" title="Dashboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </a>
+        <a href="/history" class="rec-nav-link" title="History">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </a>
+        <form action="/logout" method="post" style="display:inline">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <button type="submit" class="rec-nav-link" title="Log out" style="border:none;background:none;cursor:pointer;padding:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+        </form>
+    </div>
+</nav>
+
+<div class="rec-page">
+    <div class="rec-section">
+        <div class="rec-section-header">
+            <h2 class="rec-title"><span class="rec-title-gradient">Your special</span> picks</h2>
+            <div class="rec-header-actions">
+                <div class="theme-toggle-hero" onclick="toggleTheme()" title="Toggle theme">
+                    <span class="toggle-label"></span>
+                    <video class="theme-toggle-video" id="themeToggleVideo" playsinline muted preload="auto">
+                        <source th:src="@{/videos/theme-light-to-dark.webm}" type="video/webm">
+                        <source th:src="@{/videos/theme-light-to-dark.mp4}" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+        </div>
+        <div class="liked-games">
+            <span th:each="game : ${likedGames}"
+                  class="game-tag"
+                  th:text="${game}">
+            </span>
+        </div>
+        <p class="rec-found-info">
+            Your recommendations are now powered by
+            <strong th:text="${inputFound}">0</strong> selected games.
+        </p>
+    </div>
+
+    <div class="rec-section">
+        <h2 class="rec-title" style="margin-bottom:16px;">Filters</h2>
+        <form th:action="@{/recommendations}" method="get" class="filters-form">
+            <input type="hidden" name="likedGames"
+                   th:each="game : ${likedGames}"
+                   th:value="${game}">
+
+            <div class="filter-group">
+                <label>Number of suggestions:</label>
+                <select name="topK">
+                    <option value="5" th:selected="${topK == 5}">top 5 games</option>
+                    <option value="10" th:selected="${topK == 10}">top 10 games</option>
+                    <option value="15" th:selected="${topK == 15}">top 15 games</option>
+                    <option value="20" th:selected="${topK == 20}">top 20 games</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Spending limit:</label>
+                <select name="maxPrice">
+                    <option value="" th:selected="${maxPrice == null}">Take all my money</option>
+                    <option value="0" th:selected="${maxPrice == 0}">Free</option>
+                    <option value="10" th:selected="${maxPrice == 10}">Under $10</option>
+                    <option value="20" th:selected="${maxPrice == 20}">Under $20</option>
+                    <option value="30" th:selected="${maxPrice == 30}">Under $30</option>
+                    <option value="60" th:selected="${maxPrice == 60}">Under $60</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Minimum rating</label>
+                <select name="minPositiveRatio">
+                    <option value="0" th:selected="${minPositiveRatio == 0}">I do not care</option>
+                    <option value="70" th:selected="${minPositiveRatio == 70}">70%+</option>
+                    <option value="80" th:selected="${minPositiveRatio == 80}">80%+</option>
+                    <option value="90" th:selected="${minPositiveRatio == 90}">90%+</option>
+                    <option value="95" th:selected="${minPositiveRatio == 95}">95%+</option>
+                </select>
+            </div>
+
+            <button type="submit" class="rec-filter-btn">Apply filters</button>
+        </form>
+    </div>
+
+    <div class="rec-section">
+        <div class="rec-section-header">
+            <h2 class="rec-title">Recommended for you</h2>
+        </div>
+        <p class="rec-subtitle">Here you go! Enjoy! Results are your problem now.</p>
+
+        <div class="recommendations-grid">
+            <div th:each="rec, iterStat : ${recommendations}"
+                 class="recommendation-card">
+                <div class="rec-number" th:text="${iterStat.count}">1</div>
+                <div class="rec-image-container">
+                    <img th:if="${rec.imageUrl != null}"
+                         th:src="${rec.imageUrl}"
+                         th:alt="${rec.name}"
+                         class="rec-image"
+                         onerror="this.style.display='none'">
+                    <div class="rec-icon-fallback">?</div>
+                </div>
+                <div class="rec-card-overlay"></div>
+                <div class="rec-card-content">
+                    <div class="rec-name" th:text="${rec.name}">Game Name</div>
+                    <div class="rec-details">
+                        <div class="rec-rating" th:text="${rec.rating}">Rating</div>
+                        <div class="rec-positive">
+                            <span class="positive-bar-container">
+                                <span class="positive-bar"
+                                      th:style="'width:' + ${rec.positiveRatio} + '%'">
+                                </span>
+                            </span>
+                            <span th:text="${rec.positiveRatio} + '%'">0%</span>
+                        </div>
+                        <div class="rec-price" th:text="${rec.price}">$0.00</div>
+                    </div>
+                    <a th:href="'https://store.steampowered.com/app/' + ${rec.appId}"
+                       target="_blank" class="steam-link">
+                        Open Steam &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/theme.js}"></script>
+<script>
+    function playCoinSound() {
+        const audio = document.getElementById('coinSound');
+        if (audio) { audio.currentTime = 0; audio.play().catch(function(){}); }
+    }
+
+    function toggleTheme() {
+        NQTheme.toggle({});
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const video = document.getElementById('themeToggleVideo');
+        if (!video) return;
+        const isDark = document.body.classList.contains('dark-mode');
+        video.src = isDark ? '/videos/theme-dark-to-light.webm' : '/videos/theme-light-to-dark.webm';
+        video.currentTime = 0;
+        video.load();
+    });
+</script>
+<script th:src="@{/js/logo-nav.js}"></script>
+<script th:src="@{/js/achievements.js}"></script>
+<script th:inline="none">
+    (function() {
+        if (/*[[${firstQuest}]]*/ false) {
+            NQAchievements.checkAndShow('first_quest', 'Achievement Unlocked: First Quest', 'Your journey begins! First recommendation completed.');
+        }
+        if (/*[[${speedrun}]]*/ false) {
+            NQAchievements.checkAndShow('speedrun', 'Achievement Unlocked: Speedrun', 'Recommendations in a flash. Faster than a speedrunner.');
+        }
+        if (/*[[${fullLibrary}]]*/ false) {
+            NQAchievements.checkAndShow('full_library', 'Achievement Unlocked: Full Library', 'Your Steam library is massive. 50+ games matched.');
+        }
+
+        var changeCount = 0;
+        document.querySelectorAll('.filters-form select').forEach(function(sel) {
+            sel.addEventListener('change', function() {
+                changeCount++;
+                if (changeCount >= 5) {
+                    NQAchievements.checkAndShow('indecisive', 'Achievement Unlocked: Indecisive', 'Changed your mind 5 times. We admire the dedication.');
+                }
+            });
+        });
+    })();
+</script>
+
+</body>
+</html>

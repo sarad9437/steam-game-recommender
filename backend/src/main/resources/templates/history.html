@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next Quest</title>
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/images/favicon.png}">
+    <link rel="icon" type="image/png" sizes="64x64" th:href="@{/images/favicon.png}">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" content="X-CSRF-TOKEN">
+</head>
+<body class="dashboard-page">
+
+<nav class="db-nav">
+    <a href="/" class="header-logo">
+        <img th:src="@{/images/logo-light.png}" alt="Next Quest" class="db-nav-logo-img logo-main">
+        <img th:src="@{/images/logo.png}" alt="Next Quest" class="db-nav-logo-img logo-alt">
+    </a>
+    <div class="db-nav-links">
+        <span class="db-nav-user" th:text="${steamUsername != null ? steamUsername : #authentication.name}" title="User">U</span>
+        <a href="/app" class="db-nav-link" title="Dashboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </a>
+        <form action="/logout" method="post" style="display:inline">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <button type="submit" class="db-nav-link" title="Log out">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+        </form>
+    </div>
+</nav>
+
+<main class="db-main">
+    <div id="floatingChars" class="floating-chars"></div>
+    <div class="db-glass-panel">
+        <div class="db-content">
+
+        
+        <div class="history-header">
+            <div class="hero-title-row" style="margin-bottom:0">
+                <h1 class="history-title"><span class="history-title-highlight">Search</span> History</h1>
+                <div class="theme-toggle-hero" onclick="toggleTheme()" title="Toggle theme">
+                    <span class="toggle-label"></span>
+                    <video class="theme-toggle-video" id="themeToggleVideo" playsinline muted preload="auto">
+                        <source th:src="@{/videos/theme-dark-to-light.webm}" type="video/webm">
+                        <source th:src="@{/videos/theme-dark-to-light.mp4}" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+            <p class="history-subtitle">Every recommendation you've ever asked for, in one place.</p>
+        </div>
+
+        
+        <div class="history-controls">
+            <div class="history-search-wrap">
+                <svg class="history-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="historySearch" class="history-search-input" placeholder="Search by game name&#8230;" oninput="debouncedFetch()">
+                <button class="history-sort-btn" id="sortBtn" onclick="toggleSort()" title="Toggle sort order">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                    <span id="sortLabel">Newest</span>
+                </button>
+            </div>
+            <button class="history-date-btn" id="dateFilterToggle" onclick="toggleDateFilter()" title="Filter by date">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Date</span>
+            </button>
+            <button class="history-del-all-btn" id="deleteAllBtn" onclick="confirmDeleteAll()" title="Delete all history">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                <span>Delete all</span>
+            </button>
+        </div>
+
+        
+        <div class="history-date-pane" id="datePane">
+            <label class="history-date-label">From:</label>
+            <input type="date" id="dateFrom" class="history-date-input" onchange="debouncedFetch()">
+            <label class="history-date-label">To:</label>
+            <input type="date" id="dateTo" class="history-date-input" onchange="debouncedFetch()">
+            <button class="history-date-clear" onclick="clearDateFilter()">Clear</button>
+        </div>
+
+        
+        <div class="history-stats">
+            <span class="history-stats-count" id="statsCount">Loading&#8230;</span>
+        </div>
+
+        
+        <div id="historyList" class="history-list">
+            <div class="history-loading" id="historyLoading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+
+        
+        <div class="history-empty" id="historyEmpty">
+            <div class="history-empty-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <h3 class="history-empty-title">No search history yet</h3>
+        </div>
+
+        </div>
+    </div>
+</main>
+
+
+<div class="history-modal-overlay" id="modalOverlay" style="display:none;" onclick="closeModal()">
+    <div class="history-modal" onclick="event.stopPropagation()">
+        <h3 class="history-modal-title" id="modalTitle">Delete history item?</h3>
+        <p class="history-modal-desc" id="modalDesc">This action cannot be undone.</p>
+        <div class="history-modal-actions">
+            <button class="history-modal-cancel" onclick="closeModal()">Cancel</button>
+            <button class="history-modal-confirm" id="modalConfirmBtn" onclick="executeDelete()">Delete</button>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/theme.js}"></script>
+<script th:inline="none">
+    let currentSort = 'desc';
+    let pendingDeleteId = null;
+    let pendingDeleteAll = false;
+
+    function toggleSort() {
+        currentSort = currentSort === 'desc' ? 'asc' : 'desc';
+        document.getElementById('sortLabel').textContent = currentSort === 'desc' ? 'Newest' : 'Oldest';
+        fetchHistory();
+    }
+
+    function toggleDateFilter() {
+        const pane = document.getElementById('datePane');
+        pane.style.display = pane.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    function clearDateFilter() {
+        document.getElementById('dateFrom').value = '';
+        document.getElementById('dateTo').value = '';
+        fetchHistory();
+    }
+
+    function getDates() {
+        const from = document.getElementById('dateFrom').value;
+        const to = document.getElementById('dateTo').value;
+        return from && to ? { dateFrom: from, dateTo: to } : {};
+    }
+
+    function fetchHistory() {
+        const list = document.getElementById('historyList');
+        const loading = document.getElementById('historyLoading');
+        const empty = document.getElementById('historyEmpty');
+        const stats = document.getElementById('statsCount');
+
+        loading.style.display = 'block';
+        empty.style.display = 'none';
+        list.querySelectorAll('.history-item:not(.history-loading)').forEach(el => el.remove());
+
+        const search = document.getElementById('historySearch').value.trim();
+        const sort = currentSort;
+        const dates = getDates();
+
+        let url = '/history/data?sort=' + sort;
+        if (search) url += '&search=' + encodeURIComponent(search);
+        if (dates.dateFrom) url += '&dateFrom=' + dates.dateFrom;
+        if (dates.dateTo) url += '&dateTo=' + dates.dateTo;
+
+        fetch(url)
+            .then(r => r.json())
+            .then(data => {
+                loading.style.display = 'none';
+                stats.textContent = data.length + ' search' + (data.length !== 1 ? 'es' : '');
+
+                if (data.length === 0) {
+                    empty.style.display = 'block';
+                    return;
+                }
+
+                data.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'history-item';
+                    div.id = 'historyItem-' + item.id;
+
+                    const inputTags = item.inputGames.map(g =>
+                        '<span class="history-tag">' + escapeHtml(g) + '</span>'
+                    ).join('');
+                    const recCount = item.recommendedCount;
+
+                    div.innerHTML =
+                        '<div class="history-item-main">' +
+                            '<div class="history-item-left">' +
+                                '<div class="history-item-date">' +
+                                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' +
+                                    '<span>' + escapeHtml(item.createdAt) + '</span>' +
+                                '</div>' +
+                                '<div class="history-item-games">' +
+                                    '<span class="history-label">Input:</span>' +
+                                    '<div class="history-tags-wrap">' + inputTags + '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="history-item-right">' +
+                                '<span class="history-item-count">' + recCount + ' games</span>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="history-item-actions">' +
+                            '<a href="/history/' + item.id + '/view" class="history-action-link">' +
+                                'See recommendations' +
+                            '</a>' +
+                            '<button class="history-action-delete" onclick="confirmDelete(' + item.id + ')">' +
+                                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
+                                'Delete' +
+                            '</button>' +
+                        '</div>';
+
+                    list.appendChild(div);
+                });
+            })
+            .catch(() => {
+                loading.style.display = 'none';
+                stats.textContent = 'Error loading history';
+            });
+    }
+
+    function escapeHtml(str) {
+        const d = document.createElement('div');
+        d.textContent = str;
+        return d.innerHTML;
+    }
+
+    let debounceTimer;
+    function debouncedFetch() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(fetchHistory, 250);
+    }
+
+    function confirmDelete(id) {
+        pendingDeleteId = id;
+        pendingDeleteAll = false;
+        document.getElementById('modalTitle').textContent = 'Delete this history entry?';
+        document.getElementById('modalDesc').textContent = 'This will permanently remove this search from your history.';
+        document.getElementById('modalConfirmBtn').textContent = 'Delete';
+        document.getElementById('modalOverlay').style.display = 'flex';
+    }
+
+    function confirmDeleteAll() {
+        const count = document.getElementById('statsCount').textContent;
+        pendingDeleteId = null;
+        pendingDeleteAll = true;
+        document.getElementById('modalTitle').textContent = 'Delete all history?';
+        document.getElementById('modalDesc').textContent = 'This will permanently remove all ' + count + ' from your history.';
+        document.getElementById('modalConfirmBtn').textContent = 'Delete all';
+        document.getElementById('modalOverlay').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('modalOverlay').style.display = 'none';
+        pendingDeleteId = null;
+        pendingDeleteAll = false;
+    }
+
+    function executeDelete() {
+        const overlay = document.getElementById('modalOverlay');
+        overlay.style.display = 'none';
+
+        let url, body;
+        if (pendingDeleteAll) {
+            url = '/history/delete-all';
+            body = {};
+        } else if (pendingDeleteId) {
+            url = '/history/delete/' + pendingDeleteId;
+            body = {};
+        } else {
+            return;
+        }
+
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                [csrfHeader]: csrfToken
+            },
+            body: JSON.stringify(body)
+        })
+            .then(r => r.json())
+            .then(resp => {
+                if (resp.success) {
+                    if (pendingDeleteId) {
+                        const el = document.getElementById('historyItem-' + pendingDeleteId);
+                        if (el) el.remove();
+                    }
+                    pendingDeleteId = null;
+                    pendingDeleteAll = false;
+                    fetchHistory();
+                }
+            });
+    }
+
+    /* ── Floating chars ── */
+
+    const FLOATING_DATA = [
+        { name: "League-of-Legends-Download-PNG-removebg-preview.png" },
+        { name: "42-421779_call-call-of-duty-png-removebg-preview.png" },
+        { name: "need_for_speed_PNG34-removebg-preview.png" },
+        { name: "assassins2-removebg-preview.png" },
+        { name: "zelda-removebg-preview (1).png" },
+        { name: "Metal-Gear-Solid-Game-PNG-Free-Download-removebg-preview.png" },
+        { name: "elden_ring-removebg-preview.png" },
+        { name: "25219-1-need-for-speed-photos-removebg-preview.png" },
+        { name: "25064-2-need-for-speed-transparent-removebg-preview.png" },
+        { name: "skyrim-render-by-robgee789-d4hg30k-dovahkiin-115636241903yhpr9e4ap-removebg-preview.png" },
+        { name: "thumb-6936495_preview-removebg-preview.png" },
+        { name: "skyrim-removebg-preview.png" },
+        { name: "witcher-removebg-preview.png" },
+        { name: "hd-8-ball-fortnite-player-character-png-733961695054062kovnlljsec-removebg-preview.png" },
+        { name: "assassins-removebg-preview.png" },
+        { name: "assassins3-removebg-preview.png" },
+        { name: "zelda3-removebg-preview.png" },
+        { name: "darksouls-removebg-preview.png" },
+        { name: "witcher2-removebg-preview.png" },
+        { name: "s11728_fortnite_isolated_on_white_background_7cf65dab-6af2-48ee-b954-8dbf300d5b08_3-photoroom-removebg-preview.png" },
+        { name: "490-4901793_warcraft-png-wow-world-of-warcraft-png-transparent-removebg-preview.png" },
+        { name: "robot-apex-legends-video-games-respawn-entertainment-character-electronic-arts-fan-art-video-game-art-png-clipart-removebg-preview.png" }
+    ];
+
+    function initFloatingChars() {
+        const container = document.getElementById('floatingChars');
+        if (!container) return;
+
+        const data = FLOATING_DATA;
+        if (!data.length) return;
+
+        container.innerHTML = '';
+
+        const base = '/images/floating-dark/';
+        const ns = 'http://www.w3.org/2000/svg';
+
+        function getSize(name) {
+            const xlList = ['tf2-medic-removebg-preview','deathmanualsamuel-removebg-preview','tf2-soldier-removebg-preview','zelda-removebg-preview','images__1_-removebg-preview','images__2_-removebg-preview (1)','pokemon','177-1775149_nugget-nugget-kindergarten-removebg-preview','53-534858_doki-doki-literature-club-doki-doki-literature-club-natsuki-chibi-removebg-preview','tf2-sniper-removebg-preview','super-mario','sal_teen_sprite','larry','minecraft-cow'];
+            const lgList = ['creeper-removebg-preview','benjamin-redfox','images__3_-removebg-preview','angry-birds-4','pikachu-removebg-preview','eae4c3cc4fb7ff99f192398d49dbd832-removebg-preview','angry-birds-3','among-us-red-removebg-preview','0ffe2dde1178300abe348e0a9ccf0922','terraria-guide-removebg-preview','among-us-blue-removebg-preview','mario-star-removebg-preview','images__2_-removebg-preview'];
+            const l = name.toLowerCase();
+            for (const b of xlList) { if (l.includes(b)) return 56 + Math.random() * 22; }
+            for (const b of lgList) { if (l.includes(b)) return 42 + Math.random() * 22; }
+            if (l.includes('angry-birds')) return 24 + Math.random() * 14;
+            return 30 + Math.random() * 22;
+        }
+
+        function createCloud(containerEl, x, y, size, dur, delay, idx) {
+            const cloudSvg = document.createElementNS(ns, 'svg');
+            cloudSvg.setAttribute('viewBox', '0 0 100 65');
+            cloudSvg.classList.add('char-cloud-svg');
+            const sz = size * 2.8;
+            cloudSvg.style.cssText = `position:absolute;left:${x}%;top:${y}%;width:${sz}px;height:${sz * 0.28}px;overflow:visible;pointer-events:none;z-index:0;animation:charFloat ${dur}s ease-in-out infinite;animation-delay:${delay}s;filter:drop-shadow(0 3px 8px rgba(0,0,0,0.15));transform:translate(-50%,62%);`;
+            const defs = document.createElementNS(ns, 'defs');
+            const grad = document.createElementNS(ns, 'radialGradient');
+            grad.setAttribute('id', 'ch' + idx);
+            grad.setAttribute('cx', '40%'); grad.setAttribute('cy', '30%'); grad.setAttribute('r', '60%');
+            const s1 = document.createElementNS(ns, 'stop'); s1.setAttribute('offset', '0%'); s1.setAttribute('stop-color', '#ffffff'); grad.appendChild(s1);
+            const s2 = document.createElementNS(ns, 'stop'); s2.setAttribute('offset', '55%'); s2.setAttribute('stop-color', '#f5f5fa'); grad.appendChild(s2);
+            const s3 = document.createElementNS(ns, 'stop'); s3.setAttribute('offset', '85%'); s3.setAttribute('stop-color', '#e8e8f0'); grad.appendChild(s3);
+            const s4 = document.createElementNS(ns, 'stop'); s4.setAttribute('offset', '100%'); s4.setAttribute('stop-color', '#d5d5e0'); grad.appendChild(s4);
+            defs.appendChild(grad);
+            cloudSvg.appendChild(defs);
+            const p1 = document.createElementNS(ns, 'path');
+            p1.setAttribute('d', 'M10,42 Q2,38 5,28 Q3,16 16,14 Q20,4 34,10 Q40,2 50,8 Q56,1 64,8 Q72,2 80,12 Q88,6 90,22 Q96,16 94,30 Q100,36 88,42 Q80,48 66,44 Q54,50 40,44 Q28,48 20,44 Q14,46 10,42 Z');
+            p1.setAttribute('fill', 'url(#ch' + idx + ')');
+            p1.setAttribute('stroke', 'rgba(0,0,0,0.3)');
+            p1.setAttribute('stroke-width', '2');
+            p1.setAttribute('stroke-linejoin', 'round');
+            cloudSvg.appendChild(p1);
+            const sh = document.createElementNS(ns, 'path');
+            sh.setAttribute('d', 'M10,42 Q2,38 5,28 Q3,16 16,14 Q20,4 34,10 Q40,2 50,8 Q56,1 64,8 Q72,2 80,12 Q88,6 90,22 Q96,16 94,30 Q100,36 88,42 Q80,48 66,44 Q54,50 40,44 Q28,48 20,44 Q14,46 10,42 Z');
+            sh.setAttribute('fill', 'none');
+            sh.setAttribute('stroke', 'rgba(0,0,0,0.06)');
+            sh.setAttribute('stroke-width', '6');
+            sh.setAttribute('stroke-linejoin', 'round');
+            sh.setAttribute('transform', 'translate(0, 3)');
+            cloudSvg.appendChild(sh);
+            const hl = document.createElementNS(ns, 'path');
+            hl.setAttribute('d', 'M22,14 Q30,8 40,12 Q46,6 54,10 Q62,6 72,10 Q80,7 84,16 Q76,20 66,18 Q56,22 46,18 Q36,20 28,16 Q22,16 22,14 Z');
+            hl.setAttribute('fill', 'rgba(255,255,255,0.5)');
+            hl.setAttribute('stroke', 'none');
+            cloudSvg.appendChild(hl);
+            containerEl.appendChild(cloudSvg);
+        }
+
+        if (document.body.classList.contains('dark-mode')) {
+            const svg = document.createElementNS(ns, 'svg');
+            svg.setAttribute('class', 'constellation-svg');
+            svg.setAttribute('viewBox', '0 0 100 100');
+            svg.setAttribute('preserveAspectRatio', 'none');
+            svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;';
+            container.appendChild(svg);
+
+            function createBackgroundStars() {
+                const existing = document.querySelectorAll('.bg-star');
+                for (const el of existing) el.remove();
+                for (let i = 0; i < 500; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'bg-star';
+                    star.style.left = (0.5 + Math.random() * 99) + '%';
+                    star.style.top = (0.5 + Math.random() * 99) + '%';
+                    const s = 0.8 + Math.random() * 2.2;
+                    star.style.width = s + 'px';
+                    star.style.height = s + 'px';
+                    star.style.setProperty('--s-dur', (2 + Math.random() * 6) + 's');
+                    star.style.setProperty('--s-delay', (Math.random() * 8) + 's');
+                    star.style.opacity = 0.15 + Math.random() * 0.5;
+                    document.body.appendChild(star);
+                }
+            }
+            createBackgroundStars();
+
+            const CONSTELLATIONS = [
+                { cx: 88, cy: 24, sc: 18,
+                  stars: [{x:0.5,y:0},{x:0.12,y:0.55},{x:0.5,y:0.85},{x:0.88,y:0.55},{x:0.5,y:0.35}],
+                  main: [[0,1],[1,2],[2,3],[0,3],[0,4],[4,2]], secondary: [[1,4],[3,4]] },
+                { cx: 12, cy: 24, sc: 18,
+                  stars: [{x:0,y:0.8},{x:0.22,y:0.1},{x:0.5,y:0.5},{x:0.78,y:0.1},{x:1,y:0.8}],
+                  main: [[0,1],[1,2],[2,3],[3,4]], secondary: [] },
+                { cx: 88, cy: 55, sc: 24,
+                  stars: [{x:0.5,y:0},{x:0,y:0.35},{x:0.5,y:0.35},{x:0.875,y:0.35},{x:0.5,y:0.65},{x:0.5,y:1}],
+                  main: [[0,2],[1,2],[2,3],[2,4],[4,5]], secondary: [[1,3],[0,5]] },
+                { cx: 12, cy: 55, sc: 24,
+                  stars: [{x:0.2,y:0.1},{x:0.8,y:0.1},{x:0.3,y:0.4},{x:0.5,y:0.5},{x:0.7,y:0.4},{x:0.2,y:0.9},{x:0.8,y:0.9}],
+                  main: [[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6]], secondary: [[0,5],[1,6]] },
+            ];
+
+            let charIdx = 0;
+            for (const con of CONSTELLATIONS) {
+                for (let s = 0; s < con.stars.length; s++) {
+                    if (charIdx >= data.length) break;
+                    const star = con.stars[s];
+                    let x = con.cx + (star.x - 0.5) * con.sc;
+                    let y = con.cy + (star.y - 0.5) * con.sc;
+                    const sizeAdj = 90;
+                    if (data[charIdx].name.includes('25064')) { x += 1; y += 48; }
+                    if (data[charIdx].name.includes('assassins-removebg')) { x += -71; y += -42; }
+                    if (data[charIdx].name.includes('thumb-6936495')) { y += -2; }
+                    const img = document.createElement('img');
+                    img.src = base + encodeURI(data[charIdx].name);
+                    img.alt = '';
+                    img.style.left = x + '%';
+                    img.style.top = y + '%';
+                    img.style.width = sizeAdj + 'px';
+                    img.style.height = sizeAdj + 'px';
+                    const dur = 5 + (charIdx % 7) * 0.4;
+                    const delay = (charIdx * 0.12) + Math.random() * 0.5;
+                    img.style.setProperty('--dur', dur + 's');
+                    img.style.setProperty('--delay', delay + 's');
+                    container.appendChild(img);
+                    createCloud(container, x, y, sizeAdj, dur, delay, charIdx);
+                    const glow = document.createElement('div');
+                    glow.className = 'char-glow';
+                    glow.style.left = x + '%';
+                    glow.style.top = y + '%';
+                    container.appendChild(glow);
+                    charIdx++;
+                }
+                const starPositionsFull = con.stars.map(star => ({
+                    x: con.cx + (star.x - 0.5) * con.sc,
+                    y: con.cy + (star.y - 0.5) * con.sc
+                }));
+                for (const [a, b] of con.main) {
+                    if (!starPositionsFull[a] || !starPositionsFull[b]) continue;
+                    const line = document.createElementNS(ns, 'line');
+                    line.setAttribute('x1', starPositionsFull[a].x);
+                    line.setAttribute('y1', starPositionsFull[a].y);
+                    line.setAttribute('x2', starPositionsFull[b].x);
+                    line.setAttribute('y2', starPositionsFull[b].y);
+                    line.setAttribute('stroke', '#9A95FF');
+                    line.setAttribute('stroke-width', '0.15');
+                    line.setAttribute('opacity', '0.35');
+                    line.setAttribute('stroke-linecap', 'round');
+                    line.style.stroke = '#9A95FF';
+                    line.style.strokeWidth = '0.15px';
+                    line.style.opacity = '0.35';
+                    svg.appendChild(line);
+                }
+                for (const [a, b] of con.secondary) {
+                    if (!starPositionsFull[a] || !starPositionsFull[b]) continue;
+                    const line = document.createElementNS(ns, 'line');
+                    line.setAttribute('x1', starPositionsFull[a].x);
+                    line.setAttribute('y1', starPositionsFull[a].y);
+                    line.setAttribute('x2', starPositionsFull[b].x);
+                    line.setAttribute('y2', starPositionsFull[b].y);
+                    line.setAttribute('stroke', '#CECBF6');
+                    line.setAttribute('stroke-width', '0.07');
+                    line.setAttribute('opacity', '0.2');
+                    line.setAttribute('stroke-linecap', 'round');
+                    line.style.stroke = '#CECBF6';
+                    line.style.strokeWidth = '0.07px';
+                    line.style.opacity = '0.2';
+                    line.classList.add('secondary');
+                    svg.appendChild(line);
+                }
+            }
+        } else {
+            const total = data.length;
+            const half = Math.ceil(total / 2);
+            const leftX = [5, 12, 19];
+            const rightX = [80, 87, 94];
+            for (let i = 0; i < total; i++) {
+                const isLeft = i < half;
+                const idx = isLeft ? i : i - half;
+                const count = isLeft ? half : total - half;
+                const t = count > 1 ? idx / (count - 1) : 0.5;
+                const yBase = 10 + t * 72;
+                const colIdx = idx % 3;
+                const yOffset = isLeft ? colIdx * 3 : (2 - colIdx) * 3;
+                let y = yBase + yOffset;
+                const xCol = isLeft ? leftX[colIdx] : rightX[colIdx];
+                const drift = Math.sin(idx * 0.7) * 1.5;
+                let x = xCol + drift;
+                const sizeAdj = 90;
+                if (data[i].name.includes('League-of-Legends')) { y += 3; }
+                if (data[i].name.includes('zelda3')) { x += 2; }
+                if (data[i].name.includes('25064')) { y += 2; }
+                const img = document.createElement('img');
+                img.src = base + encodeURI(data[i].name);
+                img.alt = '';
+                img.style.left = x + '%';
+                img.style.top = y + '%';
+                img.style.width = sizeAdj + 'px';
+                img.style.height = sizeAdj + 'px';
+                const dur = 5 + (i % 7) * 0.4;
+                const delay = (i * 0.12) + Math.random() * 0.5;
+                img.style.setProperty('--dur', dur + 's');
+                img.style.setProperty('--delay', delay + 's');
+                container.appendChild(img);
+                createCloud(container, x, y, sizeAdj, dur, delay, i);
+            }
+        }
+    }
+
+    function toggleTheme() {
+        NQTheme.toggle({
+            onToggle: function() {
+                const c = document.getElementById('floatingChars');
+                if (c) { c.innerHTML = ''; }
+                initFloatingChars();
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const video = document.getElementById('themeToggleVideo');
+        const isDark = document.body.classList.contains('dark-mode');
+        video.src = isDark ? '/videos/theme-dark-to-light.webm' : '/videos/theme-light-to-dark.webm';
+        video.currentTime = 0;
+        video.load();
+        initFloatingChars();
+        fetchHistory();
+    });
+</script>
+<script th:src="@{/js/logo-nav.js}"></script>
+<script th:src="@{/js/achievements.js}"></script>
+<script th:inline="none">
+    (function() {
+        if (/*[[${completionist}]]*/ false) {
+            NQAchievements.checkAndShow('completionist', 'Achievement Unlocked: Completionist', '10 recommendation histories viewed. You love looking back.');
+        }
+        if (/*[[${firstBlood}]]*/ false) {
+            NQAchievements.checkAndShow('first_blood', 'Achievement Unlocked: First Blood', 'You deleted your first history entry. No going back now.');
+        }
+    })();
+</script>
+
+</body>
+</html>

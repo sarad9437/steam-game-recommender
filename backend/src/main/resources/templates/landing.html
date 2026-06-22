@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next Quest</title>
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/images/favicon.png}">
+    <link rel="icon" type="image/png" sizes="64x64" th:href="@{/images/favicon.png}">
+    <link rel="stylesheet" href="../css/landing.css">
+</head>
+<body>
+
+<nav>
+    <a href="/" class="nav-logo">
+        <img src="/images/logo.png" alt="Next Quest">
+    </a>
+    <div class="nav-links">
+        <a href="/login" class="nav-btn-outline">Login</a>
+        <a href="/register" class="nav-btn-filled">Register</a>
+    </div>
+</nav>
+
+<section class="hero" id="hero">
+
+    <div class="ambient-glow bg-blob-1"></div>
+    <div class="ambient-glow bg-blob-2"></div>
+    <div class="ambient-glow bg-blob-3"></div>
+
+    <div class="cyber-grid"></div>
+
+    <div class="interactive-matrix-layer" id="matrix-parallax">
+
+        <div class="particle p1"></div>
+        <div class="particle p2"></div>
+        <div class="particle p3"></div>
+        <div class="particle p4"></div>
+        <div class="particle p5"></div>
+        <div class="particle p6"></div>
+
+        <span class="matrix-node size-l" style="top: 10%; left: 6%;">01</span>
+        <svg class="matrix-node-svg size-m" style="top: 18%; left: 16%;" viewBox="0 0 24 24"><path fill="currentColor" d="M17 2H7c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 7H8V5h8v4zm-5 6H9v-2h2v2zm0-2H7v-2h2v2zm5 4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm2-2c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1z"/></svg>
+        <span class="matrix-node size-s" style="top: 28%; left: 8%;">&&</span>
+        <svg class="matrix-node-svg size-l" style="top: 38%; left: 22%;" viewBox="0 0 24 24"><path fill="currentColor" d="M19 8H5c-2.2 0-4 1.8-4 4s1.8 4 4 4h14c2.2 0 4-1.8 4-4s-1.8-4-4-4zm-13 5H4v-2h2v2zm3-1H7v-2h2v2zm8 1c-.6 0-1-.4-1-.1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm2-2c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1z"/></svg>
+        <span class="matrix-node size-m" style="top: 52%; left: 5%;">f(x)</span>
+        <svg class="matrix-node-svg size-m" style="top: 60%; left: 14%;" viewBox="0 0 24 24"><path fill="currentColor" d="M12 8c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6-2.7-6-6-6zm4.5-3.5l1.4-1.4c.4-.4.4-1 0-1.4s-1-.4-1.4 0l-1.4 1.4c1.3.3 2.5.9 3.4 1.4zM12 6c.7 0 1.4.1 2 .4V4h-4v2.4c.6-.3 1.3-.4 2-.4z"/></svg>
+        <span class="matrix-node size-s" style="top: 74%; left: 11%;">++</span>
+        <svg class="matrix-node-svg size-l" style="top: 84%; left: 18%;" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2L9 8h2v6H9l3 6 3-6h-2V8h2L12 2zm-5 8l-1 3h2l-1-3zm10 0l-1 3h2l-1-3z"/></svg>
+
+        <span class="matrix-node size-m" style="top: 22%; left: 32%;">%</span>
+        <span class="matrix-node size-s" style="top: 42%; left: 34%;">&lt;/&gt;</span>
+        <span class="matrix-node size-l" style="top: 66%; left: 28%;">[ ]</span>
+        <span class="matrix-node size-s" style="top: 80%; left: 33%;">10</span>
+
+        <span class="matrix-node size-s" style="top: 16%; right: 33%;">01</span>
+        <span class="matrix-node size-m" style="top: 36%; right: 35%;">[0]</span>
+        <span class="matrix-node size-s" style="top: 58%; right: 31%;">%</span>
+        <span class="matrix-node size-l" style="top: 72%; right: 34%;">&lt;/&gt;</span>
+
+        <span class="matrix-node size-m" style="top: 8%; right: 5%;">[ ]</span>
+        <svg class="matrix-node-svg size-l" style="top: 14%; right: 18%;" viewBox="0 0 24 24"><path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-10 4h2v2H9V7zm0 4h2v2H9v-2zm0 4h2v2H9v-2zm6 2h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2z"/></svg>
+        <span class="matrix-node size-s" style="top: 25%; right: 8%;">10</span>
+        <svg class="matrix-node-svg size-m" style="top: 32%; right: 22%;" viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 2.1c-.3-.3-.8-.3-1.1 0l-4.7 4.7-1.4-1.4c-.3-.3-.8-.3-1.1 0s-.3.8 0 1.1l1.4 1.4-3.5 3.5-2.1-2.1c-.3-.3-.8-.3-1.1 0s-.3.8 0 1.1l2.1 2.1-1.4 1.4H4.8L2.3 19.3c-.4.4-.4 1 0 1.4l1 1c.4.4 1 .4 1.4 0l3.9-2.5v-2.1l1.4-1.4 2.1 2.1c.3.3.8.3 1.1 0s.3-.8 0-1.1l-2.1-2.1 3.5-3.5 1.4 1.4c.3.3.8.3 1.1 0s.3-.8 0-1.1l-1.4-1.4 4.7-4.7c.3-.3.3-.8 0-1.1z"/></svg>
+        <span class="matrix-node size-l" style="top: 45%; right: 4%;">01</span>
+        <svg class="matrix-node-svg size-m" style="top: 52%; right: 15%;" viewBox="0 0 24 24"><path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-12 5c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm0 8c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm5-3c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm5 3c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm0-8c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1z"/></svg>
+        <span class="matrix-node size-s" style="top: 65%; right: 7%;">++</span>
+        <svg class="matrix-node-svg size-l" style="top: 74%; right: 20%;" viewBox="0 0 24 24"><path fill="currentColor" d="M19 22H5v-2h14v2zm-4-5H7v-2c0-2.2 1.8-4 4-4V9c0-1.7-1.3-3-3-3H7V4h1c2.8 0 5 2.2 5 5v2c2.2 0 4 1.8 4 4v2z"/></svg>
+        <span class="matrix-node size-m" style="top: 88%; right: 12%;">Y/N</span>
+    </div>
+
+    <div class="hero-content">
+        <h1 class="hero-title">
+            Discover your<br>
+            <span class="hero-highlight">next favorite game.</span>
+        </h1>
+        <p class="hero-subtitle">
+            We turned 500.000 reviews into your personal list.<br>
+            <em style="color:#AFA9EC;font-style:normal;">You're welcome.</em>
+        </p>
+        <div class="hero-cta-wrap">
+            <a href="/register" class="hero-btn">Begin Your Quest РІвЂ вЂ™</a>
+            <span class="hero-or-dont">Or don't. Steam has 50,000 games. Good luck with that.</span>
+        </div>
+    </div>
+</section>
+
+<div id="pacman-track">
+    <img id="pm-pacman" class="pac-character" src="/images/pacman.png" alt="">
+    <img id="pm-ghost1" class="pac-character" src="/images/red.png" alt="">
+    <img id="pm-ghost2" class="pac-character" src="/images/blue.png" alt="">
+    <img id="pm-ghost4" class="pac-character" src="/images/green.png" alt="">
+    <img id="pm-ghost3" class="pac-character" src="/images/yellow.png" alt="">
+</div>
+<section class="quest-map" id="quest-map">
+    <p class="section-label reveal">How it works</p>
+    <h2 class="section-title reveal">Three simple steps.</h2>
+
+    <div class="quest-steps">
+        <div class="quest-step reveal">
+            <div class="step-number num-red">1</div>
+            <div class="step-title">Your Quest Is Simple</div>
+            <p class="step-desc">
+                Select the games you love.<br>
+                <em>We'll take it from there.</em>
+            </p>
+        </div>
+
+        <div class="step-arrow">РІвЂ вЂ™</div>
+
+        <div class="quest-step reveal" style="transition-delay:0.15s">
+            <div class="step-number num-blue">2</div>
+            <div class="step-title">Let The Machine Cook</div>
+            <p class="step-desc">
+                Some very serious math happens here.<br>
+                <em>(The algorithm does not judge your playtime. We might.)</em>
+            </p>
+        </div>
+
+        <div class="step-arrow">РІвЂ вЂ™</div>
+
+        <div class="quest-step reveal" style="transition-delay:0.3s">
+            <div class="step-number num-green">3</div>
+            <div class="step-title">There You Have It</div>
+            <p class="step-desc">
+                And just like that РІР‚вЂќ<br>
+                <em>a list of games waiting to destroy your productivity.</em>
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="achievements" id="achievements">
+    <p class="section-label reveal">Not That You Asked, But...</p>
+    <h2 class="section-title reveal">What makes Next Quest different?</h2>
+
+    <div class="achievements-grid">
+
+        <div class="achievement-card achiev-platinum">
+            <img class="achievement-img" src="/images/tblue.png" alt="Mind Reader">
+            <div class="achievement-title-tag">Achievement Unlocked</div>
+            <div class="achievement-name">Taste Predictor</div>
+            <div class="achievement-desc">Scarily accurate.<br>We're a little proud.</div>
+        </div>
+
+        <div class="achievement-card achiev-gold">
+            <img class="achievement-img" src="/images/tgold.png" alt="No Coffee">
+            <div class="achievement-title-tag">Achievement Unlocked</div>
+            <div class="achievement-name">No Coffee Needed</div>
+            <div class="achievement-desc">            500.000 reviews read.<br>Zero coffee breaks.</div>
+        </div>
+
+        <div class="achievement-card achiev-silver">
+            <img class="achievement-img" src="/images/tsilver.png" alt="Speed Runner">
+            <div class="achievement-title-tag">Achievement Unlocked</div>
+            <div class="achievement-name">Speed Runner</div>
+            <div class="achievement-desc">Trained harder than<br>your favorite speedrunner.</div>
+        </div>
+
+        <div class="achievement-card achiev-bronze">
+            <img class="achievement-img" src="/images/tbronze.png" alt="No Judgment">
+            <div class="achievement-title-tag">Achievement Unlocked</div>
+            <div class="achievement-name">No Judgment</div>
+            <div class="achievement-desc">Don't worry about your taste.<br>We've seen things.</div>
+        </div>
+
+    </div>
+</section>
+
+<footer>
+    <div class="footer-logo">
+        <img src="/images/logo.png" alt="Next Quest">
+    </div>
+    <p class="footer-tagline">Powered by machine learning and mild sleep deprivation.</p>
+    <p class="footer-copy">Р’В© Next Quest РІР‚вЂќ We are not responsible for your social life.</p>
+</footer>
+
+<script>
+    const parallaxContainer = document.getElementById('hero');
+    const parallaxLayer = document.getElementById('matrix-parallax');
+
+    if (parallaxContainer && parallaxLayer) {
+        parallaxContainer.addEventListener('mousemove', (e) => {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            const mouseX = (e.clientX / width) - 0.5;
+            const mouseY = (e.clientY / height) - 0.5;
+            const moveX = mouseX * 35;
+            const moveY = mouseY * 35;
+
+            parallaxLayer.style.transform = `translate(${moveX}px, ${moveY}px)`;
+        });
+        parallaxContainer.addEventListener('mouseleave', () => {
+            parallaxLayer.style.transform = `translate(0px, 0px)`;
+            parallaxLayer.style.transition = 'transform 0.5s ease';
+        });
+
+        parallaxContainer.addEventListener('mouseenter', () => {
+            parallaxLayer.style.transition = 'none';
+        });
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal, .achievement-card').forEach(el => observer.observe(el));
+    const SPEED = 250;
+    const GAP   = 120;
+    const DOT_SPACING = 35;
+
+    const pacman  = document.getElementById('pm-pacman');
+    const ghosts  = [
+      document.getElementById('pm-ghost1'),
+      document.getElementById('pm-ghost2'),
+      document.getElementById('pm-ghost3'),
+      document.getElementById('pm-ghost4'),
+    ];
+
+    function buildWaypoints() {
+      const heroSection   = document.getElementById('hero');
+      const questSection  = document.getElementById('quest-map');
+      const achievSection = document.getElementById('achievements');
+
+      const line1Y = heroSection.offsetTop + heroSection.offsetHeight;
+      const line2Y = questSection.offsetTop + questSection.offsetHeight;
+      const line3Y = achievSection.offsetTop + achievSection.offsetHeight;
+
+      const W = window.innerWidth;
+      const paddingX = 40;
+      const offsetOut = 250;
+
+      return [
+        { type: 'horizontal', startX: -offsetOut, endX: W - paddingX, y: line1Y },
+        { type: 'vertical',   x: W - paddingX, startY: line1Y, endY: line2Y },
+        { type: 'horizontal', startX: W - paddingX, endX: paddingX, y: line2Y },
+        { type: 'vertical',   x: paddingX, startY: line2Y, endY: line3Y },
+        { type: 'horizontal', startX: paddingX, endX: W + offsetOut, y: line3Y }
+      ];
+    }
+
+    function generateDots(segments) {
+      const track = document.getElementById('pacman-track');
+      track.querySelectorAll('.pac-dot').forEach(d => d.remove());
+
+      segments.forEach(seg => {
+        if (seg.type === 'horizontal') {
+          const leftBound = Math.max(30, Math.min(seg.startX, seg.endX));
+          const rightBound = Math.min(window.innerWidth - 30, Math.max(seg.startX, seg.endX));
+          const dist = rightBound - leftBound;
+          const steps = Math.floor(dist / DOT_SPACING);
+
+          for (let s = 0; s <= steps; s++) {
+            const t = s / steps;
+            const dotX = leftBound + dist * t;
+            createDot(track, dotX, seg.y);
+          }
+        } else if (seg.type === 'vertical') {
+          const dist = seg.endY - seg.startY;
+          const steps = Math.floor(dist / DOT_SPACING);
+
+          for (let s = 1; s < steps; s++) {
+            const t = s / steps;
+            const dotY = seg.startY + dist * t;
+            createDot(track, seg.x, dotY);
+          }
+        }
+      });
+    }
+
+    function createDot(parent, x, y) {
+      const dot = document.createElement('div');
+      dot.className = 'pac-dot';
+      dot.style.left = (x - 4) + 'px';
+      dot.style.top  = (y - 4) + 'px';
+      dot.dataset.x  = x;
+      dot.dataset.y  = y;
+      parent.appendChild(dot);
+    }
+
+    function buildFullPath(segments) {
+      const fullPath = [];
+      segments.forEach(seg => {
+        if (seg.type === 'horizontal') {
+          const dx = seg.endX - seg.startX;
+          const steps = Math.ceil(Math.abs(dx));
+          const angle = dx > 0 ? 0 : 180;
+          for (let s = 0; s <= steps; s++) {
+            fullPath.push({ x: seg.startX + dx * (s / steps), y: seg.y, angle: angle });
+          }
+        } else if (seg.type === 'vertical') {
+          const dy = seg.endY - seg.startY;
+          const steps = Math.ceil(Math.abs(dy));
+          for (let s = 0; s <= steps; s++) {
+            fullPath.push({ x: seg.x, y: seg.startY + dy * (s / steps), angle: 90 });
+          }
+        }
+      });
+      return fullPath;
+    }
+
+    let path = [];
+    let accumulated = 0;
+    let lastTime = null;
+    let allDots = [];
+
+    function place(el, px) {
+      if (px < 0) { el.style.opacity = '0'; return; }
+      const index = Math.floor(px);
+      if (index >= path.length) { el.style.opacity = '0'; return; }
+      const pos = path[index];
+      if (!pos) return;
+      el.style.opacity = '1';
+      el.style.left = (pos.x - 24) + 'px';
+      el.style.top  = (pos.y - 24) + 'px';
+      el.style.transform = `rotate(${pos.angle}deg)`;
+    }
+
+    function eatDots(headPx) {
+      if (headPx < 0 || headPx >= path.length) return;
+      const headPos = path[Math.floor(headPx)];
+      if (!headPos) return;
+      allDots.forEach(dot => {
+        if (dot.style.opacity === '0') return;
+        const dx = parseFloat(dot.dataset.x) - headPos.x;
+        const dy = parseFloat(dot.dataset.y) - headPos.y;
+        if (Math.sqrt(dx*dx + dy*dy) < 22) {
+          dot.style.opacity = '0';
+          dot.style.transition = 'opacity 0.08s';
+        }
+      });
+    }
+
+    function resetDots() {
+      allDots.forEach(dot => { dot.style.opacity = '0.7'; dot.style.transition = 'none'; });
+    }
+
+    function animate(ts) {
+      if (!lastTime) lastTime = ts;
+      const dt = (ts - lastTime) / 1000;
+      lastTime = ts;
+      accumulated += dt * SPEED;
+      const loopLength = path.length + (GAP * 5);
+      if (accumulated >= loopLength) { accumulated = 0; resetDots(); }
+      const headPx = accumulated;
+      place(pacman,    headPx);
+      place(ghosts[0], headPx - GAP);
+      place(ghosts[1], headPx - GAP * 2);
+      place(ghosts[2], headPx - GAP * 3);
+      place(ghosts[3], headPx - GAP * 4);
+      eatDots(headPx);
+      requestAnimationFrame(animate);
+    }
+
+    function init() {
+      const segments = buildWaypoints();
+      generateDots(segments);
+      path = buildFullPath(segments);
+      allDots = Array.from(document.querySelectorAll('.pac-dot'));
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('load', () => setTimeout(init, 300));
+    window.addEventListener('resize', () => {
+      const segments = buildWaypoints();
+      generateDots(segments);
+      path = buildFullPath(segments);
+      allDots = Array.from(document.querySelectorAll('.pac-dot'));
+    });
+</script>
+</body>
+</html>

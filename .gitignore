@@ -1,0 +1,80 @@
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.iml
+
+# Local assistant/workspace metadata
+.agents/
+.codex/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!backend/.env.example
+!ml-engine/.env.example
+backend/.env
+ml-engine/.env
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+**/.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+venv/
+.venv/
+env/
+
+# Java / Maven
+backend/target/
+backend/BOOT-INF/
+backend/.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+
+# Logs and runtime output
+*.log
+logs/
+backend/logs/
+backend/startup.log
+backend/startup-err.log
+ml-engine/*.log
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+*.mv.db
+*.trace.db
+backend/data/
+
+# Datasets and trained artifacts
+data/
+saved_models/
+*.pt
+*.pth
+*.pkl
+*.npz
+
+# Notebook runtime checkpoints
+.ipynb_checkpoints/
+
+# Node / frontend tooling
+node_modules/
+dist/
+build/

@@ -60,7 +60,7 @@
                 Too many registration attempts. Please try again later.
             </div>
 
-            <a th:if="${isSteamEnabled}" href="/steam/login" class="social-btn steam-btn">рџЋ® Sign in with Steam</a>
+            <a th:if="${isSteamEnabled}" href="/steam/login" class="social-btn steam-btn">🎮 Sign in with Steam</a>
             <a th:if="${isGoogleEnabled}" href="/oauth2/authorization/google" class="social-btn google-btn">
                 <svg width="15" height="15" viewBox="0 0 24 24" style="flex-shrink:0">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -108,7 +108,7 @@
                 <div class="form-group">
                     <label for="passwordInput">Password</label>
                     <input type="password" id="passwordInput" th:field="*{password}"
-                           placeholder="вЂўвЂўвЂўвЂўвЂўвЂўвЂўвЂў" class="form-input"
+                           placeholder="••••••••" class="form-input"
                            th:classappend="${#fields.hasErrors('password')} ? 'input-error'">
                     <span th:if="${#fields.hasErrors('password')}" class="field-error">
                             Your spell is too weak. It needs at least 6 characters.
@@ -119,7 +119,7 @@
                 <div class="form-group">
                     <label for="confirmInput">Confirm password</label>
                     <input type="password" id="confirmInput" th:field="*{confirmPassword}"
-                           placeholder="вЂўвЂўвЂўвЂўвЂўвЂўвЂўвЂў" class="form-input"
+                           placeholder="••••••••" class="form-input"
                            th:classappend="${#fields.hasErrors('confirmPassword')} ? 'input-error'">
                     <div id="matchMsg" class="password-match-msg"></div>
                 </div>
@@ -215,7 +215,7 @@
         if (pw === cpw) {
             msg.style.display = 'block';
             msg.className = 'password-match-msg match-ok';
-            msg.textContent = 'Password match вњ“';
+            msg.textContent = 'Password match ✓';
         } else {
             msg.style.display = 'block';
             msg.className = 'password-match-msg match-err';
@@ -393,12 +393,12 @@
             ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
             ctx.fillText('Score: ' + score, 10, canvas.height - barH / 2);
             ctx.fillStyle = CLR.paddle; ctx.textAlign = 'right';
-            ctx.fillText('вќ¤'.repeat(Math.max(0, lives)), canvas.width - 10, canvas.height - barH / 2);
+            ctx.fillText('❤'.repeat(Math.max(0, lives)), canvas.width - 10, canvas.height - barH / 2);
             if (demo && !over) {
                 ctx.fillStyle = 'rgba(10,10,18,0.4)'; ctx.fillRect(0, canvas.height / 2 - 36, canvas.width, 56);
                 ctx.fillStyle = CLR.score; ctx.font = 'bold 16px "Segoe UI",system-ui,sans-serif';
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('в–¶  Click to play', canvas.width / 2, canvas.height / 2 - 4);
+                ctx.fillText('▶  Click to play', canvas.width / 2, canvas.height / 2 - 4);
                 ctx.fillStyle = CLR.text; ctx.font = '12px "Segoe UI",system-ui,sans-serif';
                 ctx.fillText('or press Enter', canvas.width / 2, canvas.height / 2 + 20);
             }

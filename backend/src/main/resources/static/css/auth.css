@@ -211,7 +211,7 @@
 }
 
 .remember-me-checkbox:checked::after {
-    content: 'вњ“';
+    content: '✓';
     position: absolute;
     top: 50%;
     left: 50%;

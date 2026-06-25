@@ -7,6 +7,7 @@ REM  u dva odvojena prozora. MySQL se očekuje da već radi.
 REM ════════════════════════════════════════════════════════════════
 
 SETLOCAL ENABLEDELAYEDEXPANSION
+set JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8
 
 set ROOT_DIR=%~dp0
 set ML_DIR=%ROOT_DIR%ml-engine
@@ -81,7 +82,7 @@ if !ERRORLEVEL! neq 0 (
 
 REM ── 2. Start Java Backend ────────────────────────────────────
 echo [2/2] Starting Java Spring Boot Backend...
-start "Backend" cmd /c "title Steam Backend && cd /d "%BACKEND_DIR%" && .\mvnw.cmd spring-boot:run"
+start "Backend" cmd /c "title Steam Backend && cd /d "%BACKEND_DIR%" && set JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8 && .\mvnw.cmd spring-boot:run"
 
 echo.
 echo ╔═══════════════════════════════════════════════════════════╗

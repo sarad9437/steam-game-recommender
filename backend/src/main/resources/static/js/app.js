@@ -67,12 +67,12 @@ document.getElementById('searchInput').addEventListener('input', function () {
             <div class="game-card-image-container">
                 ${imageUrl
                     ? `<img src="${escapeHtml(imageUrl)}" class="game-card-image" alt="${escapeHtml(game)}" onerror="this.style.display='none'">`
-                    : `<div class="game-icon-fallback">рџЋ®</div>`
+                    : `<div class="game-icon-fallback">🎮</div>`
                 }
             </div>
             <div class="game-card-overlay"></div>
             <div class="game-name">${escapeHtml(game)}</div>
-            <div class="selected-check" style="display: ${isSelected ? 'flex' : 'none'}">вњ“</div>
+            <div class="selected-check" style="display: ${isSelected ? 'flex' : 'none'}">✓</div>
         `;
 
         grid.appendChild(card);

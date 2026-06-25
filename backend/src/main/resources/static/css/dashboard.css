@@ -894,7 +894,7 @@ body:not(.dark-mode) .radar-pulse::after {
 }
 
 .recommend-btn:disabled:hover::after {
-    content: 'рџ”’';
+    content: '🔒';
     position: absolute;
     right: 12px;
     top: 50%;
